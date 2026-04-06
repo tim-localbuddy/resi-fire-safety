@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resi.ai — UK Fire Safety Compliance Platform</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --navy:#0f2744;--navy-mid:#1a3a5c;--navy-light:#2563a8;
+  --fire:#dc2626;--orange:#f97316;--amber:#d97706;
+  --green:#16a34a;--green-light:#dcfce7;
+  --warn:#d97706;--warn-light:#fef9c3;
+  --red-light:#fee2e2;--amber-light:#fef3c7;
+  --bg:#f1f5f9;--card:#fff;--border:#e2e8f0;
+  --text:#1e293b;--muted:#64748b;--white:#fff;
+  --sidebar:#0f172a;--sidebar-hover:#1e293b;
+  --radius:10px;--shadow:0 2px 12px rgba(0,0,0,.08);
+}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;}
+.hidden{display:none!important;}
+a{color:var(--navy-light);text-decoration:none;}
+img{max-width:100%;}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border-radius:8px;font-size:.9rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;}
+.btn-primary{background:var(--fire);color:#fff;}
+.btn-primary:hover{background:#b91c1c;}
+.btn-secondary{background:var(--navy);color:#fff;}
+.btn-secondary:hover{background:var(--navy-mid);}
+.btn-outline{background:transparent;color:var(--navy);border:2px solid var(--navy);}
+.btn-outline:hover{background:var(--navy);color:#fff;}
+.btn-ghost{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);}
+.btn-ghost:hover{background:rgba(255,255,255,.25);}
+.btn-sm{padding:7px 14px;font-size:.82rem;}
+.btn-lg{padding:14px 32px;font-size:1rem;}
+.btn-block{width:100%;justify-content:center;}
+.btn-green{background:var(--green);color:#fff;}
+.btn-green:hover{background:#15803d;}
+
+/* ── FORMS ── */
+.form-group{margin-bottom:18px;}
+.form-group label{display:block;font-size:.85rem;font-weight:600;margin-bottom:6px;color:var(--text);}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:.92rem;background:#fff;color:var(--text);transition:border .2s;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--navy-light);box-shadow:0 0 0 3px rgba(37,99,168,.15);}
+.form-group textarea{min-height:90px;resize:vertical;}
+
+/* ──────────────────────────────────────────
+   LANDING PAGE
+────────────────────────────────────────── */
+#page-landing{min-height:100vh;}
+
+/* Nav */
+.landing-nav{background:var(--navy);padding:0 40px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.nav-brand{display:flex;align-items:center;gap:10px;}
+.nav-logo{width:36px;height:36px;background:var(--fire);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+.nav-name{color:#fff;font-size:1.1rem;font-weight:700;}
+.nav-badge{background:rgba(220,38,38,.25);color:#fca5a5;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:20px;border:1px solid rgba(220,38,38,.4);}
+.nav-actions{display:flex;gap:12px;align-items:center;}
+.nav-link{color:rgba(255,255,255,.75);font-size:.88rem;font-weight:500;cursor:pointer;padding:6px 12px;border-radius:6px;transition:.2s;}
+.nav-link:hover{color:#fff;background:rgba(255,255,255,.1);}
+
+/* Hero */
+.hero{background:linear-gradient(135deg,var(--navy) 0%,#1a3a6c 60%,#0f2744 100%);padding:80px 40px 90px;text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(220,38,38,.2);border:1px solid rgba(220,38,38,.4);color:#fca5a5;font-size:.8rem;font-weight:600;padding:5px 14px;border-radius:20px;margin-bottom:24px;letter-spacing:.5px;}
+.hero h1{font-size:3rem;font-weight:800;color:#fff;line-height:1.2;max-width:780px;margin:0 auto 20px;}
+.hero h1 span{color:#f97316;}
+.hero-sub{font-size:1.15rem;color:rgba(255,255,255,.75);max-width:620px;margin:0 auto 36px;}
+.hero-ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.hero-chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:36px;}
+.hero-chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.85);font-size:.78rem;padding:5px 12px;border-radius:20px;}
+
+/* Stats bar */
+.stats-bar{background:var(--fire);padding:18px 40px;display:flex;justify-content:center;gap:60px;flex-wrap:wrap;}
+.stat-item{text-align:center;color:#fff;}
+.stat-num{font-size:1.6rem;font-weight:800;display:block;}
+.stat-lbl{font-size:.78rem;opacity:.9;letter-spacing:.3px;}
+
+/* Features */
+.features{padding:80px 40px;max-width:1200px;margin:0 auto;}
+.section-label{font-size:.8rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--fire);margin-bottom:10px;}
+.section-title{font-size:2rem;font-weight:800;color:var(--navy);margin-bottom:14px;}
+.section-sub{color:var(--muted);max-width:600px;margin-bottom:50px;}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+.feature-card{background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);padding:28px;transition:all .2s;position:relative;}
+.feature-card:hover{border-color:var(--navy-light);box-shadow:0 8px 24px rgba(15,39,68,.12);transform:translateY(-2px);}
+.feature-icon{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:16px;}
+.feature-card h3{font-size:1rem;font-weight:700;margin-bottom:8px;color:var(--navy);}
+.feature-card p{font-size:.87rem;color:var(--muted);line-height:1.6;}
+.feature-tag{position:absolute;top:16px;right:16px;font-size:.68rem;font-weight:700;padding:3px 8px;border-radius:10px;}
+.tag-new{background:#dbeafe;color:#1d4ed8;}
+.tag-ai{background:#f3e8ff;color:#7c3aed;}
+
+/* Legislation timeline */
+.legislation{background:var(--navy);padding:70px 40px;}
+.legislation .section-title{color:#fff;}
+.legislation .section-sub{color:rgba(255,255,255,.65);}
+.timeline{max-width:900px;margin:0 auto;position:relative;}
+.timeline::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,255,255,.15);transform:translateX(-50%);}
+.tl-item{display:flex;gap:40px;margin-bottom:40px;position:relative;}
+.tl-item:nth-child(odd){flex-direction:row-reverse;}
+.tl-content{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius);padding:20px 24px;}
+.tl-content h4{color:#fff;font-size:.95rem;font-weight:700;margin-bottom:6px;}
+.tl-content p{color:rgba(255,255,255,.65);font-size:.83rem;}
+.tl-dot{position:absolute;left:50%;top:20px;width:14px;height:14px;background:var(--fire);border-radius:50%;transform:translateX(-50%);border:3px solid var(--navy);}
+.tl-year{width:80px;display:flex;align-items:flex-start;justify-content:center;padding-top:18px;}
+.tl-item:nth-child(odd) .tl-year{justify-content:flex-start;}
+.tl-year span{color:var(--orange);font-weight:800;font-size:.9rem;}
+
+/* CTA section */
+.cta-section{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:80px 40px;text-align:center;}
+.cta-section h2{font-size:2.2rem;font-weight:800;color:#fff;margin-bottom:14px;}
+.cta-section p{color:rgba(255,255,255,.7);max-width:500px;margin:0 auto 36px;}
+
+/* Footer */
+.landing-footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.1);padding:32px 40px;display:flex;justify-content:space-between;align-items:center;flex-wrap:gap;}
+.footer-brand{color:#fff;font-weight:700;font-size:.95rem;}
+.footer-note{color:rgba(255,255,255,.45);font-size:.78rem;}
+
+/* ──────────────────────────────────────────
+   AUTH PAGES
+────────────────────────────────────────── */
+.auth-page{min-height:100vh;background:linear-gradient(135deg,var(--navy) 0%,#1a3a6c 100%);display:flex;align-items:center;justify-content:center;padding:40px 20px;}
+.auth-card{background:#fff;border-radius:16px;padding:44px;width:100%;max-width:460px;box-shadow:0 20px 60px rgba(0,0,0,.3);}
+.auth-logo{display:flex;align-items:center;gap:10px;margin-bottom:30px;}
+.auth-logo .logo-box{width:40px;height:40px;background:var(--fire);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+.auth-logo span{font-weight:800;color:var(--navy);font-size:1.2rem;}
+.auth-card h2{font-size:1.5rem;font-weight:800;color:var(--navy);margin-bottom:6px;}
+.auth-card .auth-sub{color:var(--muted);font-size:.9rem;margin-bottom:28px;}
+.auth-divider{text-align:center;color:var(--muted);font-size:.82rem;margin:18px 0;position:relative;}
+.auth-divider::before,.auth-divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:var(--border);}
+.auth-divider::before{left:0;}
+.auth-divider::after{right:0;}
+.auth-footer{margin-top:22px;text-align:center;font-size:.85rem;color:var(--muted);}
+.auth-footer a{color:var(--navy-light);font-weight:600;cursor:pointer;}
+.email-sent-icon{width:70px;height:70px;background:#dbeafe;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 20px;}
+.demo-banner{background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;padding:12px 16px;font-size:.83rem;color:#92400e;margin-top:18px;text-align:center;}
+.demo-banner strong{display:block;margin-bottom:4px;}
+
+/* ──────────────────────────────────────────
+   APP SHELL
+────────────────────────────────────────── */
+#page-app{display:flex;min-height:100vh;}
+.sidebar{width:240px;min-height:100vh;background:var(--sidebar);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:50;}
+.sidebar-brand{padding:20px 20px 16px;border-bottom:1px solid rgba(255,255,255,.08);}
+.sb-logo{display:flex;align-items:center;gap:10px;}
+.sb-logo .logo-box{width:36px;height:36px;background:var(--fire);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;}
+.sb-logo .logo-name{color:#fff;font-weight:800;font-size:1rem;}
+.sb-logo .logo-sub{color:rgba(255,255,255,.45);font-size:.68rem;display:block;}
+.sidebar-nav{flex:1;padding:12px 10px;overflow-y:auto;}
+.nav-section-label{font-size:.65rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.3);padding:14px 10px 6px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;margin-bottom:2px;color:rgba(255,255,255,.65);font-size:.87rem;font-weight:500;transition:.15s;}
+.nav-item:hover{background:var(--sidebar-hover);color:#fff;}
+.nav-item.active{background:rgba(220,38,38,.2);color:#fff;border-left:3px solid var(--fire);}
+.nav-item .nav-icon{font-size:1rem;width:20px;text-align:center;}
+.nav-badge-pill{background:var(--fire);color:#fff;font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:10px;margin-left:auto;}
+.sidebar-user{padding:16px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;}
+.user-avatar{width:36px;height:36px;background:var(--fire);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.9rem;flex-shrink:0;}
+.user-info .user-name{color:#fff;font-size:.82rem;font-weight:600;}
+.user-info .user-role{color:rgba(255,255,255,.45);font-size:.7rem;}
+.logout-btn{margin-left:auto;background:none;border:none;color:rgba(255,255,255,.4);cursor:pointer;font-size:.9rem;padding:4px;}
+.logout-btn:hover{color:#fff;}
+
+.app-main{margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.app-topbar{background:#fff;border-bottom:1px solid var(--border);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40;}
+.topbar-title{font-size:1.1rem;font-weight:700;color:var(--navy);}
+.topbar-right{display:flex;align-items:center;gap:16px;}
+.topbar-notif{position:relative;cursor:pointer;width:36px;height:36px;background:var(--bg);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);}
+.notif-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;background:var(--fire);border-radius:50%;border:2px solid #fff;}
+.app-content{padding:28px 32px;flex:1;}
+.app-section{display:none;}
+.app-section.active{display:block;}
+
+/* ── PAGE HEADERS ── */
+.page-header{margin-bottom:28px;}
+.page-header h2{font-size:1.5rem;font-weight:800;color:var(--navy);margin-bottom:6px;}
+.page-header p{color:var(--muted);font-size:.9rem;}
+
+/* ── CARDS ── */
+.card{background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);padding:24px;}
+.card-sm{padding:16px 20px;}
+.card-title{font-size:.95rem;font-weight:700;color:var(--navy);margin-bottom:12px;}
+
+/* ── HOME DASHBOARD ── */
+.home-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.stat-card{background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);padding:20px;display:flex;align-items:center;gap:14px;}
+.stat-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+.stat-card h3{font-size:1.4rem;font-weight:800;color:var(--navy);}
+.stat-card p{font-size:.78rem;color:var(--muted);}
+.home-two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;}
+.home-three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.quick-action{background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);padding:20px;text-align:center;cursor:pointer;transition:all .2s;}
+.quick-action:hover{border-color:var(--navy-light);box-shadow:var(--shadow);transform:translateY(-2px);}
+.qa-icon{font-size:1.8rem;margin-bottom:10px;}
+.qa-label{font-size:.82rem;font-weight:600;color:var(--navy);}
+.qa-desc{font-size:.75rem;color:var(--muted);margin-top:4px;}
+.alert-item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+.alert-item:last-child{border-bottom:none;}
+.alert-dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.alert-dot.red{background:var(--fire);}
+.alert-dot.amber{background:var(--amber);}
+.alert-dot.green{background:var(--green);}
+.alert-text{font-size:.83rem;color:var(--text);}
+.alert-time{font-size:.72rem;color:var(--muted);margin-top:2px;}
+
+/* ── CHATBOT ── */
+.chatbot-layout{display:grid;grid-template-columns:1fr 300px;gap:20px;height:calc(100vh - 180px);}
+.chat-window{background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);display:flex;flex-direction:column;overflow:hidden;}
+.chat-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;}
+.chat-avatar{width:40px;height:40px;background:linear-gradient(135deg,var(--fire),var(--orange));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+.chat-bot-name{font-weight:700;font-size:.92rem;color:var(--navy);}
+.chat-bot-status{font-size:.73rem;color:var(--green);display:flex;align-items:center;gap:4px;}
+.chat-bot-status::before{content:'';width:7px;height:7px;background:var(--green);border-radius:50%;display:inline-block;}
+.chat-messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;}
+.msg{max-width:75%;animation:fadeUp .3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.msg-bot{align-self:flex-start;}
+.msg-user{align-self:flex-end;}
+.msg-bubble{padding:12px 16px;border-radius:14px;font-size:.87rem;line-height:1.6;}
+.msg-bot .msg-bubble{background:#f1f5f9;color:var(--text);border-bottom-left-radius:4px;}
+.msg-user .msg-bubble{background:var(--navy);color:#fff;border-bottom-right-radius:4px;}
+.msg-time{font-size:.68rem;color:var(--muted);margin-top:4px;padding:0 4px;}
+.msg-user .msg-time{text-align:right;}
+.typing-indicator{display:flex;gap:4px;align-items:center;padding:12px 16px;background:#f1f5f9;border-radius:14px;border-bottom-left-radius:4px;width:fit-content;}
+.typing-dot{width:7px;height:7px;background:var(--muted);border-radius:50%;animation:typing 1.2s infinite;}
+.typing-dot:nth-child(2){animation-delay:.2s;}
+.typing-dot:nth-child(3){animation-delay:.4s;}
+@keyframes typing{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-6px);}}
+.chat-input-area{padding:16px;border-top:1px solid var(--border);display:flex;gap:10px;}
+.chat-input{flex:1;padding:10px 14px;border:1.5px solid var(--border);border-radius:22px;font-size:.88rem;resize:none;max-height:100px;transition:.2s;}
+.chat-input:focus{outline:none;border-color:var(--navy-light);}
+.chat-send{width:40px;height:40px;background:var(--fire);border:none;border-radius:50%;cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:.2s;}
+.chat-send:hover{background:#b91c1c;}
+.chat-sidebar{display:flex;flex-direction:column;gap:16px;overflow-y:auto;}
+.faq-chips{display:flex;flex-direction:column;gap:8px;}
+.faq-chip{background:#fff;border:1.5px solid var(--border);border-radius:8px;padding:10px 14px;font-size:.8rem;color:var(--navy);cursor:pointer;transition:.15s;line-height:1.4;}
+.faq-chip:hover{border-color:var(--fire);background:#fff5f5;color:var(--fire);}
+.resource-links{display:flex;flex-direction:column;gap:6px;}
+.resource-link{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;font-size:.8rem;color:var(--navy);background:var(--bg);cursor:pointer;transition:.15s;}
+.resource-link:hover{background:#e2e8f0;}
+
+/* ── COMPLIANCE CHECKER ── */
+.compliance-upload-zone{border:2.5px dashed var(--border);border-radius:var(--radius);padding:48px;text-align:center;cursor:pointer;transition:all .2s;background:#fff;}
+.compliance-upload-zone:hover,.compliance-upload-zone.drag-over{border-color:var(--navy-light);background:#eff6ff;}
+.upload-icon{font-size:2.5rem;margin-bottom:12px;}
+.upload-title{font-size:1rem;font-weight:700;color:var(--navy);margin-bottom:6px;}
+.upload-sub{font-size:.82rem;color:var(--muted);}
+.upload-formats{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap;}
+.format-badge{background:var(--bg);border:1px solid var(--border);color:var(--muted);font-size:.72rem;font-weight:600;padding:3px 10px;border-radius:20px;}
+.compliance-results{display:none;}
+.compliance-score-row{display:grid;grid-template-columns:220px 1fr;gap:24px;margin-bottom:24px;}
+.score-card{background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);padding:28px;text-align:center;}
+.score-canvas-wrap{position:relative;width:150px;height:150px;margin:0 auto 12px;}
+.score-label-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.score-num{font-size:2rem;font-weight:800;color:var(--navy);}
+.score-pct{font-size:.8rem;color:var(--muted);}
+.score-status{font-size:.85rem;font-weight:700;padding:4px 14px;border-radius:20px;display:inline-block;margin-bottom:4px;}
+.score-status.amber{background:var(--warn-light);color:var(--warn);}
+.score-status.green{background:var(--green-light);color:var(--green);}
+.score-status.red{background:var(--red-light);color:var(--fire);}
+.sections-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.compliance-section-card{background:#fff;border:1.5px solid var(--border);border-radius:8px;padding:14px 16px;}
+.csc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.csc-name{font-size:.82rem;font-weight:700;color:var(--navy);}
+.traffic-light{width:14px;height:14px;border-radius:50%;flex-shrink:0;}
+.tl-green{background:var(--green);}
+.tl-amber{background:var(--amber);}
+.tl-red{background:var(--fire);}
+.csc-score{font-size:1.1rem;font-weight:800;}
+.csc-score.green{color:var(--green);}
+.csc-score.amber{color:var(--amber);}
+.csc-score.red{color:var(--fire);}
+.csc-issues{font-size:.74rem;color:var(--muted);line-height:1.5;}
+.progress-bar-wrap{background:#f1f5f9;border-radius:20px;height:7px;margin-top:8px;overflow:hidden;}
+.progress-bar{height:100%;border-radius:20px;transition:width .6s ease;}
+.pb-green{background:var(--green);}
+.pb-amber{background:var(--amber);}
+.pb-red{background:var(--fire);}
+.action-items{margin-top:24px;}
+.action-list{display:flex;flex-direction:column;gap:10px;margin-top:14px;}
+.action-item{background:#fff;border:1.5px solid var(--border);border-radius:8px;padding:14px 16px;display:flex;gap:14px;align-items:flex-start;}
+.action-priority{font-size:.68rem;font-weight:700;padding:3px 8px;border-radius:20px;flex-shrink:0;margin-top:2px;}
+.priority-high{background:var(--red-light);color:var(--fire);}
+.priority-med{background:var(--amber-light);color:var(--warn);}
+.priority-low{background:var(--green-light);color:var(--green);}
+.action-title{font-size:.87rem;font-weight:600;color:var(--navy);margin-bottom:3px;}
+.action-desc{font-size:.78rem;color:var(--muted);line-height:1.5;}
+.action-meta{font-size:.72rem;color:var(--muted);margin-top:6px;display:flex;gap:14px;}
+.action-meta span{display:flex;align-items:center;gap:4px;}
+
+/* ── DOOR ASSESSMENT ── */
+.door-layout{display:grid;grid-template-columns:1fr 380px;gap:20px;}
+.door-upload-zone{border:2.5px dashed var(--border);border-radius:var(--radius);padding:40px;text-align:center;cursor:pointer;transition:.2s;background:#fff;min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.door-upload-zone:hover{border-color:var(--navy-light);background:#eff6ff;}
+.door-results{display:none;}
+.door-preview{background:#000;border-radius:var(--radius);overflow:hidden;margin-bottom:16px;min-height:200px;display:flex;align-items:center;justify-content:center;position:relative;}
+.door-preview img{width:100%;height:auto;display:block;}
+.door-overlay{position:absolute;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;}
+.scan-badge{background:rgba(220,38,38,.9);color:#fff;font-size:.78rem;font-weight:700;padding:6px 14px;border-radius:20px;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.6;}}
+.door-checks{display:flex;flex-direction:column;gap:8px;}
+.door-check{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--border);border-radius:8px;padding:10px 14px;}
+.check-icon{font-size:1rem;width:22px;text-align:center;flex-shrink:0;}
+.check-label{font-size:.82rem;font-weight:600;color:var(--navy);flex:1;}
+.check-status{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:10px;}
+.status-pass{background:var(--green-light);color:var(--green);}
+.status-fail{background:var(--red-light);color:var(--fire);}
+.status-advisory{background:var(--amber-light);color:var(--warn);}
+.door-score-bar{background:#fff;border:1.5px solid var(--border);border-radius:8px;padding:16px;margin-top:14px;text-align:center;}
+.door-score-label{font-size:.78rem;color:var(--muted);margin-bottom:4px;}
+.door-score-val{font-size:1.6rem;font-weight:800;}
+
+/* ── EXPERT HUB ── */
+.expert-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;}
+.video-card{background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:all .2s;}
+.video-card:hover{box-shadow:0 8px 24px rgba(0,0,0,.1);transform:translateY(-2px);}
+.video-thumb{height:160px;background:linear-gradient(135deg,var(--navy),var(--navy-mid));display:flex;align-items:center;justify-content:center;position:relative;}
+.play-btn{width:52px;height:52px;background:rgba(255,255,255,.9);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;}
+.video-duration{position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,.75);color:#fff;font-size:.7rem;font-weight:600;padding:3px 7px;border-radius:4px;}
+.video-thumb-label{position:absolute;top:10px;left:10px;background:var(--fire);color:#fff;font-size:.68rem;font-weight:700;padding:3px 8px;border-radius:4px;}
+.video-info{padding:16px;}
+.video-title{font-size:.9rem;font-weight:700;color:var(--navy);margin-bottom:5px;}
+.video-meta{font-size:.75rem;color:var(--muted);}
+.articles-list{display:flex;flex-direction:column;gap:14px;}
+.article-card{background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);padding:20px;display:flex;gap:16px;cursor:pointer;transition:.2s;}
+.article-card:hover{border-color:var(--navy-light);box-shadow:var(--shadow);}
+.article-icon{width:48px;height:48px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+.article-title{font-size:.9rem;font-weight:700;color:var(--navy);margin-bottom:4px;}
+.article-excerpt{font-size:.78rem;color:var(--muted);line-height:1.5;}
+.article-meta{font-size:.72rem;color:var(--muted);margin-top:8px;display:flex;gap:14px;}
+.article-tag{font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:10px;background:#dbeafe;color:#1d4ed8;}
+
+/* ── PARTNER DIRECTORY ── */
+.partner-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:30px;}
+.partner-card{background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);padding:20px;transition:.2s;}
+.partner-card:hover{border-color:var(--navy-light);box-shadow:var(--shadow);}
+.partner-logo{width:48px;height:48px;background:var(--navy);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.1rem;margin-bottom:12px;}
+.partner-name{font-size:.95rem;font-weight:700;color:var(--navy);margin-bottom:4px;}
+.partner-type{font-size:.75rem;color:var(--muted);margin-bottom:10px;}
+.partner-certs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;}
+.cert-badge{font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:10px;background:#dbeafe;color:#1e40af;}
+.partner-rating{display:flex;align-items:center;gap:4px;font-size:.8rem;color:var(--amber);}
+.partner-rating span{color:var(--muted);margin-left:4px;}
+.comparison-table-wrap{background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.comparison-table-wrap h3{padding:18px 22px;border-bottom:1px solid var(--border);font-size:.95rem;font-weight:700;color:var(--navy);}
+.comp-table{width:100%;border-collapse:collapse;font-size:.8rem;}
+.comp-table th{background:var(--bg);padding:10px 14px;text-align:left;font-weight:700;color:var(--navy);border-bottom:1px solid var(--border);}
+.comp-table td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text);}
+.comp-table tr:last-child td{border-bottom:none;}
+.comp-table tr:hover td{background:#f8fafc;}
+.tick{color:var(--green);font-weight:700;}
+.cross{color:#ccc;}
+
+/* ── RESOURCES ── */
+.resources-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px;}
+.resource-card{background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);padding:22px;}
+.resource-card-icon{font-size:1.8rem;margin-bottom:12px;}
+.resource-card h4{font-size:.9rem;font-weight:700;color:var(--navy);margin-bottom:6px;}
+.resource-card p{font-size:.78rem;color:var(--muted);line-height:1.5;margin-bottom:14px;}
+.checklist-section{background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);padding:24px;}
+.checklist-section h3{font-size:1rem;font-weight:700;color:var(--navy);margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.checklist-group{margin-bottom:24px;}
+.checklist-group-title{font-size:.85rem;font-weight:700;color:var(--navy);background:var(--bg);padding:8px 12px;border-radius:6px;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.checklist-items{display:flex;flex-direction:column;gap:6px;}
+.checklist-item{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:6px;cursor:pointer;transition:.15s;}
+.checklist-item:hover{background:var(--bg);}
+.checklist-item input[type=checkbox]{width:16px;height:16px;accent-color:var(--navy);margin-top:2px;cursor:pointer;flex-shrink:0;}
+.checklist-item label{font-size:.82rem;color:var(--text);cursor:pointer;line-height:1.4;}
+.checklist-item.checked label{text-decoration:line-through;color:var(--muted);}
+.checklist-progress{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:12px 14px;background:var(--bg);border-radius:8px;}
+.cl-prog-bar{flex:1;background:#e2e8f0;height:8px;border-radius:4px;overflow:hidden;}
+.cl-prog-fill{height:100%;background:var(--green);border-radius:4px;transition:width .3s;}
+.cl-prog-text{font-size:.8rem;font-weight:700;color:var(--navy);white-space:nowrap;}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;}
+.modal-box{background:#fff;border-radius:16px;max-width:540px;width:100%;max-height:80vh;overflow-y:auto;padding:32px;}
+.modal-box h3{font-size:1.1rem;font-weight:700;color:var(--navy);margin-bottom:6px;}
+.modal-box p{font-size:.87rem;color:var(--muted);line-height:1.6;margin-bottom:16px;}
+.modal-close{float:right;background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--muted);margin-top:-4px;}
+
+/* ── UTILITIES ── */
+.text-center{text-align:center;}
+.mt-4{margin-top:16px;}
+.mt-6{margin-top:24px;}
+.flex{display:flex;}
+.items-center{align-items:center;}
+.gap-2{gap:8px;}
+.gap-3{gap:12px;}
+.justify-between{justify-content:space-between;}
+.w-full{width:100%;}
+.chip{font-size:.72rem;font-weight:600;padding:3px 10px;border-radius:20px;}
+.chip-blue{background:#dbeafe;color:#1e40af;}
+.chip-red{background:var(--red-light);color:var(--fire);}
+.chip-green{background:var(--green-light);color:var(--green);}
+.chip-amber{background:var(--amber-light);color:var(--warn);}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     LANDING PAGE
+══════════════════════════════════════ -->
+<div id="page-landing">
+  <nav class="landing-nav">
+    <div class="nav-brand">
+      <div class="nav-logo">🔥</div>
+      <span class="nav-name">Resi.ai</span>
+      <span class="nav-badge">FIRE SAFETY</span>
+    </div>
+    <div class="nav-actions">
+      <span class="nav-link" onclick="showPage('login')">Sign in</span>
+      <button class="btn btn-primary btn-sm" onclick="showPage('register')">Get Started Free</button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-eyebrow">🔥 UK Fire Safety Compliance Platform</div>
+    <h1>Protect Your Building.<br><span>Stay Compliant.</span> Build Trust.</h1>
+    <p class="hero-sub">The AI-powered platform for property managers, RTM companies and resident directors to manage fire safety compliance under the Building Safety Act 2022 and beyond.</p>
+    <div class="hero-ctas">
+      <button class="btn btn-primary btn-lg" onclick="showPage('register')">Start Free Trial</button>
+      <button class="btn btn-ghost btn-lg" onclick="showPage('login')">Sign In</button>
+    </div>
+    <div class="hero-chips">
+      <span class="hero-chip">✓ Building Safety Act 2022</span>
+      <span class="hero-chip">✓ Fire Safety (England) Regs 2022</span>
+      <span class="hero-chip">✓ RRO 2005 Compliance</span>
+      <span class="hero-chip">✓ AI-Powered FRA Analysis</span>
+      <span class="hero-chip">✓ Fire Door Assessment</span>
+    </div>
+  </section>
+
+  <div class="stats-bar">
+    <div class="stat-item"><span class="stat-num">4.8M</span><span class="stat-lbl">Leasehold properties in England</span></div>
+    <div class="stat-item"><span class="stat-num">£18B</span><span class="stat-lbl">Estimated remediation backlog</span></div>
+    <div class="stat-item"><span class="stat-num">Jan 2023</span><span class="stat-lbl">Fire Safety (England) Regs in force</span></div>
+    <div class="stat-item"><span class="stat-num">18m+</span><span class="stat-lbl">Higher-risk building threshold</span></div>
+  </div>
+
+  <section class="features">
+    <div class="section-label">Platform Features</div>
+    <div class="section-title">Everything you need for fire safety compliance</div>
+    <p class="section-sub">Built specifically for the post-Grenfell regulatory landscape. Designed for resident directors, managing agents and RTM companies.</p>
+    <div class="feature-grid">
+      <div class="feature-card" onclick="showPage('register')">
+        <div class="feature-icon" style="background:#fff0f0;">🤖</div>
+        <span class="feature-tag tag-ai">AI</span>
+        <h3>Fire Safety AI Assistant</h3>
+        <p>Ask any question about UK fire safety regulations. Instant, accurate answers drawn from RRO 2005, Building Safety Act 2022 and all current statutory guidance.</p>
+      </div>
+      <div class="feature-card" onclick="showPage('register')">
+        <div class="feature-icon" style="background:#f0f9ff;">📋</div>
+        <span class="feature-tag tag-new">NEW</span>
+        <h3>Compliance Checker</h3>
+        <p>Upload your Fire Risk Assessment report and get an instant traffic-light compliance dashboard with prioritised action items and remedies.</p>
+      </div>
+      <div class="feature-card" onclick="showPage('register')">
+        <div class="feature-icon" style="background:#f0fdf4;">🚪</div>
+        <span class="feature-tag tag-ai">AI</span>
+        <h3>Fire Door Assessment</h3>
+        <p>Upload photos of fire doors and get early compliance indicators — gaps, seals, self-closers, and certification labels checked instantly.</p>
+      </div>
+      <div class="feature-card" onclick="showPage('register')">
+        <div class="feature-icon" style="background:#fefce8;">🎓</div>
+        <h3>Expert Hub</h3>
+        <p>Video guides and authoritative articles from fire safety specialists. Stay current on legislative changes, case law and best practice guidance.</p>
+      </div>
+      <div class="feature-card" onclick="showPage('register')">
+        <div class="feature-icon" style="background:#f5f3ff;">🤝</div>
+        <h3>Verified Partner Network</h3>
+        <p>Directory of accredited fire safety contractors with competence comparison. BAFE, IFE, FIA certifications verified and independently compared.</p>
+      </div>
+      <div class="feature-card" onclick="showPage('register')">
+        <div class="feature-icon" style="background:#fff0f0;">📊</div>
+        <h3>Governance Timeline</h3>
+        <p>A chronological audit trail of all fire safety actions, inspections and decisions — enabling managing agent accountability and resident transparency.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="legislation" style="padding:70px 40px;">
+    <div style="max-width:900px;margin:0 auto;">
+      <div class="section-label" style="color:#f97316;">Legislation Timeline</div>
+      <div class="section-title" style="color:#fff;">The regulatory landscape that shapes your duties</div>
+      <p class="section-sub" style="margin-bottom:48px;">Understanding these key laws is essential for every Responsible Person and Accountable Person.</p>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-year"><span>2005</span></div>
+          <div class="tl-dot"></div>
+          <div class="tl-content">
+            <h4>Regulatory Reform (Fire Safety) Order 2005</h4>
+            <p>The primary fire safety law for non-domestic premises including common areas of residential blocks. Establishes the Responsible Person duty and the requirement for Fire Risk Assessments.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year"><span>2017</span></div>
+          <div class="tl-dot"></div>
+          <div class="tl-content">
+            <h4>Grenfell Tower Fire</h4>
+            <p>The tragedy that exposed systemic failures in building safety regulation and triggered the most significant reform of fire safety law in decades.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year"><span>2021</span></div>
+          <div class="tl-dot"></div>
+          <div class="tl-content">
+            <h4>Fire Safety Act 2021</h4>
+            <p>Clarifies the RRO 2005 to explicitly include the building's structure, external walls, and flat entrance doors within the Responsible Person's duties.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year"><span>2022</span></div>
+          <div class="tl-dot"></div>
+          <div class="tl-content">
+            <h4>Building Safety Act 2022</h4>
+            <p>Landmark legislation creating the Building Safety Regulator. Establishes Accountable Person duties, Building Safety Cases, and resident engagement requirements for higher-risk buildings (18m+/7+ storeys).</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year"><span>2023</span></div>
+          <div class="tl-dot"></div>
+          <div class="tl-content">
+            <h4>Fire Safety (England) Regulations 2022</h4>
+            <p>In force from January 2023. Mandates quarterly fire door checks, fire safety information sharing with residents, and monthly equipment checks for high-rise buildings.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <h2>Ready to take control of fire safety compliance?</h2>
+    <p>Join property managers and resident directors across England using Resi.ai to protect residents and stay legally compliant.</p>
+    <button class="btn btn-primary btn-lg" onclick="showPage('register')">Create Free Account</button>
+  </section>
+
+  <footer class="landing-footer">
+    <div class="footer-brand">🔥 Resi.ai — by LocalBuddy</div>
+    <div class="footer-note">The AI Infrastructure Layer for Residential Transparency. For RTM companies, managing agents & resident directors.</div>
+    <div class="footer-note">© 2026 LocalBuddy Ltd. Not legal advice — always consult a qualified fire safety professional.</div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════
+     REGISTER PAGE
+══════════════════════════════════════ -->
+<div id="page-register" class="hidden">
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="logo-box">🔥</div>
+        <div><span>Resi.ai</span><small style="display:block;font-size:.7rem;color:#64748b;font-weight:400;">by LocalBuddy</small></div>
+      </div>
+      <h2>Create your account</h2>
+      <p class="auth-sub">Access UK fire safety compliance tools built for property professionals.</p>
+      <div class="form-group"><label>Full Name</label><input type="text" id="reg-name" placeholder="e.g. Sarah Ahmed"></div>
+      <div class="form-group"><label>Email Address</label><input type="email" id="reg-email" placeholder="you@example.com"></div>
+      <div class="form-group"><label>Your Role</label>
+        <select id="reg-role">
+          <option value="">Select your role...</option>
+          <option>Resident Director</option>
+          <option>Property Manager</option>
+          <option>Managing Agent</option>
+          <option>RTM Company Director</option>
+          <option>Small Freeholder</option>
+          <option>Fire Safety Consultant</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Organisation Name</label><input type="text" id="reg-org" placeholder="e.g. Elmwood Residents Management Ltd"></div>
+      <button class="btn btn-primary btn-block btn-lg" onclick="doRegister()">Create Account & Send Magic Link</button>
+      <div class="auth-footer">Already have an account? <a href="javascript:void(0)" onclick="showPage('login')">Sign in</a></div>
+      <div style="margin-top:12px;text-align:center;font-size:.75rem;color:var(--muted);">By registering you agree to our Terms of Service. Not legal advice.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     LINK SENT PAGE
+══════════════════════════════════════ -->
+<div id="page-link-sent" class="hidden">
+  <div class="auth-page">
+    <div class="auth-card" style="text-align:center;">
+      <div class="email-sent-icon">📧</div>
+      <h2>Check your inbox</h2>
+      <p class="auth-sub">We've sent a secure access link to <strong id="sent-email-display">your email</strong>. Click the link in the email to sign in — no password needed.</p>
+      <div class="demo-banner">
+        <strong>🎯 Demo Mode</strong>
+        Click below to simulate receiving your magic link and access the platform
+      </div>
+      <button class="btn btn-primary btn-block btn-lg mt-4" onclick="enterApp()">✨ Access Platform (Demo)</button>
+      <div class="auth-footer" style="margin-top:16px;"><a href="javascript:void(0)" onclick="showPage('register')">← Back to registration</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     LOGIN PAGE
+══════════════════════════════════════ -->
+<div id="page-login" class="hidden">
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="logo-box">🔥</div>
+        <div><span>Resi.ai</span><small style="display:block;font-size:.7rem;color:#64748b;font-weight:400;">by LocalBuddy</small></div>
+      </div>
+      <h2>Welcome back</h2>
+      <p class="auth-sub">Enter your email and we'll send you a secure sign-in link.</p>
+      <div class="form-group"><label>Email Address</label><input type="email" id="login-email" placeholder="you@example.com"></div>
+      <button class="btn btn-primary btn-block btn-lg" onclick="doLogin()">Send Magic Link</button>
+      <div class="demo-banner" style="margin-top:16px;">
+        <strong>🎯 Demo Mode</strong>
+        Or click below to access immediately without an email
+      </div>
+      <button class="btn btn-outline btn-block mt-4" onclick="enterApp()">Quick Demo Access →</button>
+      <div class="auth-footer">Don't have an account? <a href="javascript:void(0)" onclick="showPage('register')">Register free</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     APP SHELL (authenticated)
+══════════════════════════════════════ -->
+<div id="page-app" class="hidden">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sb-logo">
+        <div class="logo-box">🔥</div>
+        <div class="logo-name">Resi.ai<span class="logo-sub">Fire Safety Platform</span></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <div class="nav-item active" onclick="showSection('home',this)"><span class="nav-icon">🏠</span> Dashboard</div>
+      <div class="nav-item" onclick="showSection('chatbot',this)"><span class="nav-icon">🤖</span> Fire Safety AI<span class="nav-badge-pill">Ask</span></div>
+
+      <div class="nav-section-label">Compliance Tools</div>
+      <div class="nav-item" onclick="showSection('compliance',this)"><span class="nav-icon">📋</span> Compliance Checker</div>
+      <div class="nav-item" onclick="showSection('doors',this)"><span class="nav-icon">🚪</span> Door Assessment</div>
+
+      <div class="nav-section-label">Knowledge</div>
+      <div class="nav-item" onclick="showSection('experts',this)"><span class="nav-icon">🎓</span> Expert Hub</div>
+      <div class="nav-item" onclick="showSection('resources',this)"><span class="nav-icon">📚</span> Resources & Checklists</div>
+
+      <div class="nav-section-label">Directory</div>
+      <div class="nav-item" onclick="showSection('partners',this)"><span class="nav-icon">🤝</span> Partner Directory</div>
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="user-avatar-initials">SA</div>
+      <div class="user-info">
+        <div class="user-name" id="sidebar-username">Sarah Ahmed</div>
+        <div class="user-role" id="sidebar-role">Resident Director</div>
+      </div>
+      <button class="logout-btn" onclick="showPage('landing')" title="Sign out">⏏</button>
+    </div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <div class="app-main">
+    <header class="app-topbar">
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-right">
+        <div class="topbar-notif" title="Alerts">
+          🔔<span class="notif-dot"></span>
+        </div>
+        <button class="btn btn-sm btn-primary" onclick="showSection('compliance',document.querySelector('.nav-item:nth-child(5)'))">+ Upload FRA Report</button>
+      </div>
+    </header>
+
+    <main class="app-content">
+
+      <!-- ─────────── HOME ─────────── -->
+      <section id="section-home" class="app-section active">
+        <div class="page-header">
+          <h2>Good morning, <span id="home-username">Sarah</span> 👋</h2>
+          <p>Here's your fire safety compliance overview for Elmwood House, Block A.</p>
+        </div>
+
+        <div class="home-grid">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#fee2e2;">🔴</div>
+            <div><h3>3</h3><p>Critical Actions</p></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#fef3c7;">🟡</div>
+            <div><h3>7</h3><p>Amber Issues</p></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#dcfce7;">🟢</div>
+            <div><h3>68%</h3><p>Compliance Score</p></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#dbeafe;">📅</div>
+            <div><h3>42 days</h3><p>Until FRA Review Due</p></div>
+          </div>
+        </div>
+
+        <div class="home-two-col">
+          <div class="card">
+            <div class="card-title">🚨 Priority Alerts</div>
+            <div class="alert-item"><div class="alert-dot red"></div><div><div class="alert-text"><strong>Compartmentation survey overdue</strong> — Level 3 corridor. Required under FSA 2021.</div><div class="alert-time">Due 14 days ago</div></div></div>
+            <div class="alert-item"><div class="alert-dot red"></div><div><div class="alert-text"><strong>3 flat entrance doors</strong> not checked this quarter (Fire Safety England Regs 2022)</div><div class="alert-time">Quarterly deadline approaching</div></div></div>
+            <div class="alert-item"><div class="alert-dot red"></div><div><div class="alert-text"><strong>Resident Engagement Strategy</strong> not published. Required for buildings 18m+ under BSA 2022.</div><div class="alert-time">Overdue</div></div></div>
+            <div class="alert-item"><div class="alert-dot amber"></div><div><div class="alert-text"><strong>Emergency lighting</strong> annual discharge test certificate not on file</div><div class="alert-time">Due in 8 days</div></div></div>
+            <div class="alert-item"><div class="alert-dot amber"></div><div><div class="alert-text"><strong>Dry rising main</strong> service overdue — monthly check required (18m+ building)</div><div class="alert-time">Due in 2 days</div></div></div>
+            <div class="alert-item"><div class="alert-dot green"></div><div><div class="alert-text">FRA reviewed and uploaded successfully</div><div class="alert-time">3 days ago</div></div></div>
+          </div>
+          <div class="card">
+            <div class="card-title">📊 Overall Compliance Overview</div>
+            <div style="position:relative;height:200px;"><canvas id="homeRadarChart"></canvas></div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px;font-weight:700;color:var(--navy);font-size:.95rem;">⚡ Quick Actions</div>
+        <div class="home-three-col">
+          <div class="quick-action" onclick="showSection('chatbot',document.querySelectorAll('.nav-item')[1])">
+            <div class="qa-icon">🤖</div>
+            <div class="qa-label">Ask Fire Safety AI</div>
+            <div class="qa-desc">Get instant answers on regulations</div>
+          </div>
+          <div class="quick-action" onclick="showSection('compliance',document.querySelectorAll('.nav-item')[2])">
+            <div class="qa-icon">📋</div>
+            <div class="qa-label">Check FRA Report</div>
+            <div class="qa-desc">Upload & analyse your FRA</div>
+          </div>
+          <div class="quick-action" onclick="showSection('doors',document.querySelectorAll('.nav-item')[3])">
+            <div class="qa-icon">🚪</div>
+            <div class="qa-label">Assess Fire Doors</div>
+            <div class="qa-desc">Upload photos for quick check</div>
+          </div>
+          <div class="quick-action" onclick="showSection('resources',document.querySelectorAll('.nav-item')[5])">
+            <div class="qa-icon">✅</div>
+            <div class="qa-label">Full Compliance Checklist</div>
+            <div class="qa-desc">Work through all 12 sections</div>
+          </div>
+          <div class="quick-action" onclick="showSection('experts',document.querySelectorAll('.nav-item')[4])">
+            <div class="qa-icon">🎓</div>
+            <div class="qa-label">Expert Guidance</div>
+            <div class="qa-desc">Videos & articles by specialists</div>
+          </div>
+          <div class="quick-action" onclick="showSection('partners',document.querySelectorAll('.nav-item')[6])">
+            <div class="qa-icon">🤝</div>
+            <div class="qa-label">Find a Contractor</div>
+            <div class="qa-desc">Verified fire safety specialists</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────────── CHATBOT ─────────── -->
+      <section id="section-chatbot" class="app-section">
+        <div class="page-header">
+          <h2>🤖 Fire Safety AI Assistant</h2>
+          <p>Ask anything about UK fire safety regulations. Powered by up-to-date statutory guidance and legislation.</p>
+        </div>
+        <div class="chatbot-layout">
+          <div class="chat-window">
+            <div class="chat-header">
+              <div class="chat-avatar">🔥</div>
+              <div>
+                <div class="chat-bot-name">FireSafe AI — UK Regulations Expert</div>
+                <div class="chat-bot-status">Online · Trained on RRO 2005, BSA 2022, Fire Safety (England) Regs 2022</div>
+              </div>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+              <div class="msg msg-bot">
+                <div class="msg-bubble">👋 Hello! I'm your UK Fire Safety AI Assistant, trained on all current fire safety legislation including the <strong>Regulatory Reform (Fire Safety) Order 2005</strong>, <strong>Building Safety Act 2022</strong>, and the <strong>Fire Safety (England) Regulations 2022</strong>.<br><br>I can help you understand your legal duties, fire door requirements, FRA obligations, and much more. What would you like to know?</div>
+                <div class="msg-time">Now</div>
+              </div>
+            </div>
+            <div class="chat-input-area">
+              <textarea class="chat-input" id="chatInput" placeholder="Ask about UK fire safety regulations..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+              <button class="chat-send" onclick="sendChat()">➤</button>
+            </div>
+          </div>
+
+          <div class="chat-sidebar">
+            <div class="card card-sm">
+              <div class="card-title">💬 Suggested Questions</div>
+              <div class="faq-chips">
+                <div class="faq-chip" onclick="askFAQ('Who is the Responsible Person under the RRO 2005?')">Who is the Responsible Person under the RRO 2005?</div>
+                <div class="faq-chip" onclick="askFAQ('How often must fire doors be checked?')">How often must fire doors be checked?</div>
+                <div class="faq-chip" onclick="askFAQ('What does the Building Safety Act 2022 require?')">What does the Building Safety Act 2022 require?</div>
+                <div class="faq-chip" onclick="askFAQ('What is the difference between FD30 and FD60 fire doors?')">What is the difference between FD30 and FD60 fire doors?</div>
+                <div class="faq-chip" onclick="askFAQ('How often should a Fire Risk Assessment be reviewed?')">How often should a Fire Risk Assessment be reviewed?</div>
+                <div class="faq-chip" onclick="askFAQ('What is an EWS1 form and do I need one?')">What is an EWS1 form and do I need one?</div>
+                <div class="faq-chip" onclick="askFAQ('What are the Fire Safety England Regulations 2022?')">What are the Fire Safety (England) Regulations 2022?</div>
+                <div class="faq-chip" onclick="askFAQ('What monthly checks are required for high-rise buildings?')">What monthly checks are required for high-rise buildings?</div>
+                <div class="faq-chip" onclick="askFAQ('What is PAS 79 and why does it matter?')">What is PAS 79 and why does it matter?</div>
+              </div>
+            </div>
+            <div class="card card-sm">
+              <div class="card-title">📎 Key Legislation</div>
+              <div class="resource-links">
+                <div class="resource-link">📜 RRO 2005 — Primary fire safety law</div>
+                <div class="resource-link">🏗️ Building Safety Act 2022</div>
+                <div class="resource-link">📋 Fire Safety Act 2021</div>
+                <div class="resource-link">🔍 Fire Safety (England) Regs 2022</div>
+                <div class="resource-link">📐 PAS 79-2 — Residential FRAs</div>
+              </div>
+            </div>
+            <div class="card card-sm" style="background:#fff5f5;border-color:#fecaca;">
+              <div style="font-size:.75rem;color:#b91c1c;line-height:1.5;">⚠️ <strong>Disclaimer:</strong> This AI provides general guidance only. Always consult a qualified fire safety professional for advice specific to your building.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────────── COMPLIANCE CHECKER ─────────── -->
+      <section id="section-compliance" class="app-section">
+        <div class="page-header">
+          <h2>📋 Compliance Checker</h2>
+          <p>Upload your Fire Risk Assessment report. Our AI will compare it against the UK compliance checklist and produce a traffic-light dashboard with action items.</p>
+        </div>
+
+        <!-- Upload Zone -->
+        <div id="compliance-upload" class="compliance-upload-zone" onclick="document.getElementById('fraFileInput').click()" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleFRADrop(event)">
+          <div class="upload-icon">📄</div>
+          <div class="upload-title">Upload your Fire Risk Assessment Report</div>
+          <div class="upload-sub">Drag & drop or click to browse. We support PDF, Word, and plain text files.</div>
+          <div class="upload-formats">
+            <span class="format-badge">PDF</span>
+            <span class="format-badge">DOCX</span>
+            <span class="format-badge">TXT</span>
+          </div>
+          <button class="btn btn-primary mt-4" style="pointer-events:none;">Choose File</button>
+          <input type="file" id="fraFileInput" accept=".pdf,.docx,.txt" style="display:none" onchange="runComplianceScan(this)">
+          <div style="margin-top:16px;font-size:.75rem;color:var(--muted);">Or <a href="javascript:void(0)" onclick="event.stopPropagation();runComplianceScan(null)" style="cursor:pointer;color:var(--navy-light);font-weight:600;">use our sample FRA report</a> to see a demo</div>
+        </div>
+
+        <!-- Scanning animation -->
+        <div id="compliance-scanning" class="hidden" style="text-align:center;padding:60px;">
+          <div style="font-size:3rem;animation:pulse 1.5s infinite;">🔍</div>
+          <div style="font-size:1rem;font-weight:700;color:var(--navy);margin-top:16px;">Analysing your Fire Risk Assessment...</div>
+          <div style="color:var(--muted);font-size:.87rem;margin-top:8px;">Comparing against UK compliance checklist · Building Safety Act 2022 · Fire Safety (England) Regs 2022</div>
+          <div style="margin-top:24px;background:#f1f5f9;border-radius:8px;height:8px;max-width:400px;margin-left:auto;margin-right:auto;overflow:hidden;">
+            <div id="scan-progress" style="height:100%;background:var(--fire);border-radius:8px;width:0%;transition:width .3s;"></div>
+          </div>
+        </div>
+
+        <!-- Results Dashboard -->
+        <div id="compliance-results" class="compliance-results">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+            <div>
+              <div style="font-size:.75rem;color:var(--muted);">Report analysed: <strong id="fra-filename">Sample_FRA_Report.pdf</strong></div>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button class="btn btn-sm btn-outline" onclick="resetCompliance()">↩ Upload New Report</button>
+              <button class="btn btn-sm btn-primary">⬇ Download Full Report</button>
+            </div>
+          </div>
+
+          <div class="compliance-score-row">
+            <div class="score-card">
+              <div class="score-canvas-wrap">
+                <canvas id="overallScoreChart" width="150" height="150"></canvas>
+                <div class="score-label-over">
+                  <span class="score-num">68%</span>
+                  <span class="score-pct">overall</span>
+                </div>
+              </div>
+              <div class="score-status amber">⚠ Partially Compliant</div>
+              <div style="font-size:.75rem;color:var(--muted);margin-top:6px;">3 critical · 7 amber · 5 green</div>
+            </div>
+
+            <div class="card" style="padding:20px;">
+              <div class="card-title" style="margin-bottom:16px;">Compliance by Section</div>
+              <div style="height:180px;"><canvas id="sectionBarChart"></canvas></div>
+            </div>
+          </div>
+
+          <div style="font-weight:700;color:var(--navy);margin-bottom:14px;font-size:.95rem;">Section-by-Section Breakdown</div>
+          <div class="sections-grid" id="sectionsGrid">
+            <!-- filled by JS -->
+          </div>
+
+          <div class="action-items">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+              <div style="font-weight:700;color:var(--navy);font-size:.95rem;">🎯 Priority Action Plan</div>
+              <span class="chip chip-red">15 Actions Required</span>
+            </div>
+            <div class="action-list" id="actionList">
+              <!-- filled by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────────── DOOR ASSESSMENT ─────────── -->
+      <section id="section-doors" class="app-section">
+        <div class="page-header">
+          <h2>🚪 Fire Door Assessment</h2>
+          <p>Upload photos or video of fire doors — entrance doors, communal doors, or stairwell doors. Get early compliance indicators instantly.</p>
+        </div>
+        <div class="door-layout">
+          <div>
+            <!-- Upload zone -->
+            <div id="door-upload-zone" class="door-upload-zone" onclick="document.getElementById('doorFileInput').click()">
+              <div style="font-size:2.5rem;margin-bottom:12px;">📸</div>
+              <div style="font-size:1rem;font-weight:700;color:var(--navy);margin-bottom:6px;">Upload Fire Door Photo or Video</div>
+              <div style="font-size:.82rem;color:var(--muted);">JPG, PNG, HEIC, MP4 supported</div>
+              <button class="btn btn-secondary mt-4" style="pointer-events:none;">Choose Image / Video</button>
+              <input type="file" id="doorFileInput" accept="image/*,video/*" style="display:none" onchange="runDoorScan(this)">
+              <div style="margin-top:14px;font-size:.75rem;color:var(--muted);">Or <a href="javascript:void(0)" onclick="event.stopPropagation();runDoorScan(null)" style="cursor:pointer;color:var(--navy-light);font-weight:600;">use a sample door image</a></div>
+            </div>
+
+            <!-- Door scan result -->
+            <div id="door-results" class="door-results">
+              <div class="door-preview" style="border-radius:var(--radius);overflow:hidden;">
+                <div style="width:100%;height:220px;background:linear-gradient(135deg,#1a2744,#2d4a7a);display:flex;align-items:center;justify-content:center;font-size:5rem;position:relative;">
+                  🚪
+                  <div class="door-overlay">
+                    <div style="text-align:center;">
+                      <div class="scan-badge">AI SCANNING COMPLETE</div>
+                      <div style="color:#fff;font-size:.8rem;margin-top:8px;opacity:.8;">Flat Entrance Door · FD30 Required</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex;align-items:center;justify-content:space-between;margin:14px 0 10px;">
+                <div style="font-weight:700;color:var(--navy);font-size:.9rem;">Inspection Results</div>
+                <button class="btn btn-sm btn-outline" onclick="resetDoors()">↩ New Assessment</button>
+              </div>
+              <div class="door-checks" id="doorChecks"><!-- filled by JS --></div>
+              <div class="door-score-bar">
+                <div class="door-score-label">Overall Door Health Score</div>
+                <div class="door-score-val" id="doorScoreVal" style="color:var(--amber);">65%</div>
+                <div style="font-size:.75rem;color:var(--muted);">Advisory: Some issues identified — full inspection recommended</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="card">
+              <div class="card-title">What we check</div>
+              <div style="display:flex;flex-direction:column;gap:8px;font-size:.82rem;">
+                <div style="display:flex;gap:8px;align-items:flex-start;"><span>📏</span><div><strong>Door gaps</strong> — Max 3mm at top/sides, 8mm at bottom (BS 9999)</div></div>
+                <div style="display:flex;gap:8px;align-items:flex-start;"><span>🔒</span><div><strong>Intumescent seals</strong> — Must be present and undamaged</div></div>
+                <div style="display:flex;gap:8px;align-items:flex-start;"><span>🔧</span><div><strong>Self-closing device</strong> — Must function correctly</div></div>
+                <div style="display:flex;gap:8px;align-items:flex-start;"><span>🏷️</span><div><strong>FD30/FD60 label</strong> — Certification must be visible</div></div>
+                <div style="display:flex;gap:8px;align-items:flex-start;"><span>⚙️</span><div><strong>Hinges</strong> — Minimum 3 CE-marked hinges</div></div>
+                <div style="display:flex;gap:8px;align-items:flex-start;"><span>💨</span><div><strong>Smoke seals</strong> — Cold smoke brush/blade seals</div></div>
+              </div>
+            </div>
+
+            <div class="card" style="background:#fffbeb;border-color:#fcd34d;">
+              <div class="card-title" style="color:#92400e;">⚠ Important Notice</div>
+              <div style="font-size:.78rem;color:#78350f;line-height:1.6;">This AI assessment provides <strong>early indicators only</strong> and does not replace a physical inspection by a qualified fire door inspector. Under the Fire Safety (England) Regulations 2022, all flat entrance doors must be inspected <strong>at least annually</strong> and communal fire doors <strong>quarterly</strong>.</div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Legal Requirements</div>
+              <div style="font-size:.78rem;color:var(--muted);line-height:1.7;">
+                <div style="margin-bottom:8px;"><strong style="color:var(--navy);">All multi-occupied buildings:</strong><br>Display fire door information to residents</div>
+                <div style="margin-bottom:8px;"><strong style="color:var(--navy);">3+ storey buildings:</strong><br>Quarterly communal door checks · Annual flat entrance door checks</div>
+                <div><strong style="color:var(--navy);">18m+ buildings:</strong><br>Annual checks of ALL fire doors · Records kept & available to FRS</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────────── EXPERT HUB ─────────── -->
+      <section id="section-experts" class="app-section">
+        <div class="page-header">
+          <h2>🎓 Expert Hub</h2>
+          <p>Video guides and authoritative articles from fire safety specialists. Stay current with legislative changes and best practice guidance.</p>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary">All</button>
+          <button class="btn btn-sm btn-outline">BSA 2022</button>
+          <button class="btn btn-sm btn-outline">Fire Doors</button>
+          <button class="btn btn-sm btn-outline">FRA Guidance</button>
+          <button class="btn btn-sm btn-outline">Residents' Rights</button>
+          <button class="btn btn-sm btn-outline">Cladding</button>
+        </div>
+
+        <div style="font-weight:700;color:var(--navy);margin-bottom:14px;">🎬 Video Guides</div>
+        <div class="expert-layout" style="margin-bottom:28px;">
+          <div class="video-card">
+            <div class="video-thumb" style="background:linear-gradient(135deg,#1a1a2e,#dc2626);">
+              <span class="video-thumb-label">Fire Doors</span>
+              <div class="play-btn">▶</div>
+              <span class="video-duration">4:32</span>
+            </div>
+            <div class="video-info">
+              <div class="video-title">Fire Door Checks: What Every Responsible Person Must Know</div>
+              <div class="video-meta">🎙 Mark Davies MIFE · Fire Safety Engineer · 2,841 views</div>
+            </div>
+          </div>
+          <div class="video-card">
+            <div class="video-thumb" style="background:linear-gradient(135deg,#0f2744,#2563a8);">
+              <span class="video-thumb-label">BSA 2022</span>
+              <div class="play-btn">▶</div>
+              <span class="video-duration">8:15</span>
+            </div>
+            <div class="video-info">
+              <div class="video-title">Your Rights & Duties Under the Building Safety Act 2022</div>
+              <div class="video-meta">🎙 Priya Sharma LLB · Housing Law Barrister · 5,102 views</div>
+            </div>
+          </div>
+          <div class="video-card">
+            <div class="video-thumb" style="background:linear-gradient(135deg,#1a1a2e,#f97316);">
+              <span class="video-thumb-label">Regulations</span>
+              <div class="play-btn">▶</div>
+              <span class="video-duration">6:47</span>
+            </div>
+            <div class="video-info">
+              <div class="video-title">Fire Safety (England) Regulations 2022 — A Complete Guide</div>
+              <div class="video-meta">🎙 Tom Fletcher BAFE · Fire Risk Assessor · 3,619 views</div>
+            </div>
+          </div>
+          <div class="video-card">
+            <div class="video-thumb" style="background:linear-gradient(135deg,#0f2744,#16a34a);">
+              <span class="video-thumb-label">FRA</span>
+              <div class="play-btn">▶</div>
+              <span class="video-duration">5:20</span>
+            </div>
+            <div class="video-info">
+              <div class="video-title">How to Prepare for & Commission a Fire Risk Assessment</div>
+              <div class="video-meta">🎙 Dr. Rebecca Hunt IFE · Chartered Fire Engineer · 1,987 views</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="font-weight:700;color:var(--navy);margin-bottom:14px;">📰 Expert Articles</div>
+        <div class="articles-list">
+          <div class="article-card">
+            <div class="article-icon" style="background:#fee2e2;">🏗️</div>
+            <div>
+              <div style="display:flex;gap:8px;margin-bottom:6px;"><span class="article-tag">BSA 2022</span><span class="article-tag" style="background:#f3e8ff;color:#7c3aed;">Essential</span></div>
+              <div class="article-title">Understanding the Building Safety Act 2022: A Guide for Resident Directors</div>
+              <div class="article-excerpt">The Building Safety Act 2022 represents the most significant change to building safety legislation in a generation. This guide explains what it means for RTM companies, freeholders and resident directors — including the new Accountable Person duties, Building Safety Case requirements, and resident engagement obligations.</div>
+              <div class="article-meta"><span>📅 March 2026</span><span>⏱ 8 min read</span><span>✍ Julia Moreno, Chartered Building Surveyor</span></div>
+            </div>
+          </div>
+          <div class="article-card">
+            <div class="article-icon" style="background:#dbeafe;">🚪</div>
+            <div>
+              <div style="display:flex;gap:8px;margin-bottom:6px;"><span class="article-tag">Fire Doors</span></div>
+              <div class="article-title">Fire Door Compliance: A Complete Guide for Leaseholders and Managing Agents</div>
+              <div class="article-excerpt">From quarterly checks to understanding FD30 vs FD60 ratings, this guide covers everything you need to know about fire door compliance under the Fire Safety (England) Regulations 2022. Includes a practical inspection checklist and common failure points.</div>
+              <div class="article-meta"><span>📅 February 2026</span><span>⏱ 6 min read</span><span>✍ James Okafor MIFE</span></div>
+            </div>
+          </div>
+          <div class="article-card">
+            <div class="article-icon" style="background:#dcfce7;">💰</div>
+            <div>
+              <div style="display:flex;gap:8px;margin-bottom:6px;"><span class="article-tag">Service Charges</span><span class="article-tag" style="background:#f3e8ff;color:#7c3aed;">Residents</span></div>
+              <div class="article-title">Service Charges and Fire Safety Remediation: Who Pays, and What Are Your Rights?</div>
+              <div class="article-excerpt">The Building Safety Act 2022 introduced significant protections for leaseholders facing cladding remediation costs. This article explains the leaseholder protections, the Cladding Safety Scheme, and how to challenge service charge demands you believe are unlawful.</div>
+              <div class="article-meta"><span>📅 January 2026</span><span>⏱ 10 min read</span><span>✍ Anita Patel, Housing Solicitor</span></div>
+            </div>
+          </div>
+          <div class="article-card">
+            <div class="article-icon" style="background:#fef3c7;">📋</div>
+            <div>
+              <div style="display:flex;gap:8px;margin-bottom:6px;"><span class="article-tag">FRA</span></div>
+              <div class="article-title">How to Read Your Fire Risk Assessment: A Resident Director's Guide</div>
+              <div class="article-excerpt">Fire Risk Assessments are dense, technical documents. This plain-English guide explains what every FRA must contain under PAS 79-2, what the risk ratings mean, and the questions you should ask your assessor or managing agent after receiving one.</div>
+              <div class="article-meta"><span>📅 December 2025</span><span>⏱ 7 min read</span><span>✍ Tom Fletcher BAFE</span></div>
+            </div>
+          </div>
+          <div class="article-card">
+            <div class="article-icon" style="background:#fce7f3;">🏢</div>
+            <div>
+              <div style="display:flex;gap:8px;margin-bottom:6px;"><span class="article-tag">Cladding</span><span class="article-tag">EWS1</span></div>
+              <div class="article-title">EWS1 Forms Explained: What Every Leaseholder Should Know in 2026</div>
+              <div class="article-excerpt">The External Wall System (EWS1) form process has undergone significant changes. This updated guide explains when you need one, who can complete it, what the ratings mean for your mortgage and sale, and the latest RICS guidance on which buildings require assessment.</div>
+              <div class="article-meta"><span>📅 November 2025</span><span>⏱ 9 min read</span><span>✍ Dr. Sarah Kemp MRICS</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────────── PARTNER DIRECTORY ─────────── -->
+      <section id="section-partners" class="app-section">
+        <div class="page-header">
+          <h2>🤝 Verified Partner Directory</h2>
+          <p>Accredited fire safety contractors independently verified by Resi.ai. All competence certifications checked and compared.</p>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary">All Specialists</button>
+          <button class="btn btn-sm btn-outline">Fire Risk Assessors</button>
+          <button class="btn btn-sm btn-outline">Fire Door Inspectors</button>
+          <button class="btn btn-sm btn-outline">Building Safety</button>
+          <button class="btn btn-sm btn-outline">Cladding / EWS1</button>
+          <button class="btn btn-sm btn-outline">Fire Systems</button>
+        </div>
+
+        <div class="partner-grid">
+          <div class="partner-card">
+            <div class="partner-logo">FR</div>
+            <div class="partner-name">FRAssess Ltd</div>
+            <div class="partner-type">Fire Risk Assessment · London & South East</div>
+            <div class="partner-certs">
+              <span class="cert-badge">BAFE SP205</span>
+              <span class="cert-badge">PAS 79-2</span>
+              <span class="cert-badge">IFE Member</span>
+              <span class="cert-badge">ISO 9001</span>
+            </div>
+            <div class="partner-rating">★★★★★ <span>(48 reviews)</span></div>
+            <div style="margin-top:10px;font-size:.75rem;color:var(--muted);">Specialists in high-rise residential FRAs and Building Safety Cases. UKAS-accredited.</div>
+            <button class="btn btn-sm btn-outline w-full mt-4">View Profile & Contact</button>
+          </div>
+          <div class="partner-card">
+            <div class="partner-logo" style="background:#16a34a;">FD</div>
+            <div class="partner-name">FireDoor Pro UK</div>
+            <div class="partner-type">Fire Door Inspection & Installation · Nationwide</div>
+            <div class="partner-certs">
+              <span class="cert-badge">FDIS Certified</span>
+              <span class="cert-badge">Guild of Architectural Ironmongery</span>
+              <span class="cert-badge">BAFE SP101</span>
+            </div>
+            <div class="partner-rating">★★★★★ <span>(72 reviews)</span></div>
+            <div style="margin-top:10px;font-size:.75rem;color:var(--muted);">Dedicated fire door specialists. Quarterly & annual inspection contracts available for leaseholder buildings.</div>
+            <button class="btn btn-sm btn-outline w-full mt-4">View Profile & Contact</button>
+          </div>
+          <div class="partner-card">
+            <div class="partner-logo" style="background:#7c3aed;">BC</div>
+            <div class="partner-name">BuildingCert Consultants</div>
+            <div class="partner-type">Building Safety Case · Higher-Risk Buildings</div>
+            <div class="partner-certs">
+              <span class="cert-badge">Chartered Fire Eng.</span>
+              <span class="cert-badge">BSR Registered</span>
+              <span class="cert-badge">RICS</span>
+              <span class="cert-badge">IStructE</span>
+            </div>
+            <div class="partner-rating">★★★★☆ <span>(29 reviews)</span></div>
+            <div style="margin-top:10px;font-size:.75rem;color:var(--muted);">Building Safety Act specialists. Supports PAPs through BSR registration, Golden Thread and Building Safety Cases.</div>
+            <button class="btn btn-sm btn-outline w-full mt-4">View Profile & Contact</button>
+          </div>
+          <div class="partner-card">
+            <div class="partner-logo" style="background:#d97706;">CS</div>
+            <div class="partner-name">CladSafe Engineers</div>
+            <div class="partner-type">External Wall Survey · EWS1 · Nationwide</div>
+            <div class="partner-certs">
+              <span class="cert-badge">EWS1 Accredited</span>
+              <span class="cert-badge">MRICS</span>
+              <span class="cert-badge">Chartered FE</span>
+              <span class="cert-badge">ISO 9001</span>
+            </div>
+            <div class="partner-rating">★★★★★ <span>(61 reviews)</span></div>
+            <div style="margin-top:10px;font-size:.75rem;color:var(--muted);">EWS1 assessments and cladding remediation consultancy. Works with Cladding Safety Scheme projects.</div>
+            <button class="btn btn-sm btn-outline w-full mt-4">View Profile & Contact</button>
+          </div>
+          <div class="partner-card">
+            <div class="partner-logo" style="background:#dc2626;">RF</div>
+            <div class="partner-name">ResiFire Solutions</div>
+            <div class="partner-type">Comprehensive Fire Safety Management</div>
+            <div class="partner-certs">
+              <span class="cert-badge">BAFE SP203</span>
+              <span class="cert-badge">FIA Member</span>
+              <span class="cert-badge">SSAIB</span>
+              <span class="cert-badge">NICEIC</span>
+            </div>
+            <div class="partner-rating">★★★★☆ <span>(38 reviews)</span></div>
+            <div style="margin-top:10px;font-size:.75rem;color:var(--muted);">Full-service fire safety management including alarm systems, suppression, emergency lighting and annual maintenance contracts.</div>
+            <button class="btn btn-sm btn-outline w-full mt-4">View Profile & Contact</button>
+          </div>
+          <div class="partner-card">
+            <div class="partner-logo" style="background:#0284c7;">SE</div>
+            <div class="partner-name">SafeEvac Consulting</div>
+            <div class="partner-type">Evacuation Strategy · Resident Engagement</div>
+            <div class="partner-certs">
+              <span class="cert-badge">IFE Fellow</span>
+              <span class="cert-badge">PAS 79-1</span>
+              <span class="cert-badge">NEBOSH Fire</span>
+            </div>
+            <div class="partner-rating">★★★★★ <span>(24 reviews)</span></div>
+            <div style="margin-top:10px;font-size:.75rem;color:var(--muted);">Specialist in PEEP, evacuation strategies and resident engagement strategies for complex residential buildings.</div>
+            <button class="btn btn-sm btn-outline w-full mt-4">View Profile & Contact</button>
+          </div>
+        </div>
+
+        <div class="comparison-table-wrap">
+          <h3>📊 Partner Competence Comparison</h3>
+          <div style="overflow-x:auto;">
+            <table class="comp-table">
+              <thead>
+                <tr>
+                  <th>Company</th>
+                  <th>FRA (PAS 79)</th>
+                  <th>Fire Doors</th>
+                  <th>BSA 2022</th>
+                  <th>EWS1</th>
+                  <th>Fire Systems</th>
+                  <th>BAFE</th>
+                  <th>IFE</th>
+                  <th>Chartered</th>
+                  <th>ISO 9001</th>
+                  <th>Nationwide</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>FRAssess Ltd</strong></td><td class="tick">✔</td><td class="cross">–</td><td class="tick">✔</td><td class="cross">–</td><td class="cross">–</td><td class="tick">✔</td><td class="tick">✔</td><td class="tick">✔</td><td class="tick">✔</td><td class="cross">–</td></tr>
+                <tr><td><strong>FireDoor Pro UK</strong></td><td class="cross">–</td><td class="tick">✔</td><td class="cross">–</td><td class="cross">–</td><td class="cross">–</td><td class="tick">✔</td><td class="cross">–</td><td class="cross">–</td><td class="cross">–</td><td class="tick">✔</td></tr>
+                <tr><td><strong>BuildingCert</strong></td><td class="tick">✔</td><td class="cross">–</td><td class="tick">✔</td><td class="cross">–</td><td class="cross">–</td><td class="cross">–</td><td class="tick">✔</td><td class="tick">✔</td><td class="cross">–</td><td class="tick">✔</td></tr>
+                <tr><td><strong>CladSafe Engineers</strong></td><td class="cross">–</td><td class="cross">–</td><td class="tick">✔</td><td class="tick">✔</td><td class="cross">–</td><td class="cross">–</td><td class="cross">–</td><td class="tick">✔</td><td class="tick">✔</td><td class="tick">✔</td></tr>
+                <tr><td><strong>ResiFire Solutions</strong></td><td class="tick">✔</td><td class="tick">✔</td><td class="cross">–</td><td class="cross">–</td><td class="tick">✔</td><td class="tick">✔</td><td class="cross">–</td><td class="cross">–</td><td class="cross">–</td><td class="tick">✔</td></tr>
+                <tr><td><strong>SafeEvac Consulting</strong></td><td class="tick">✔</td><td class="cross">–</td><td class="tick">✔</td><td class="cross">–</td><td class="cross">–</td><td class="cross">–</td><td class="tick">✔</td><td class="cross">–</td><td class="cross">–</td><td class="cross">–</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────────── RESOURCES & CHECKLISTS ─────────── -->
+      <section id="section-resources" class="app-section">
+        <div class="page-header">
+          <h2>📚 Resources & Compliance Checklists</h2>
+          <p>Download official guidance, track your compliance progress with our interactive checklists.</p>
+        </div>
+
+        <div class="resources-grid" style="margin-bottom:28px;">
+          <div class="resource-card">
+            <div class="resource-card-icon">📜</div>
+            <h4>RRO 2005 Guidance</h4>
+            <p>DCLG approved guidance on the Regulatory Reform (Fire Safety) Order 2005 for housing associations and residential buildings.</p>
+            <button class="btn btn-sm btn-outline btn-block">⬇ Download PDF</button>
+          </div>
+          <div class="resource-card">
+            <div class="resource-card-icon">🏗️</div>
+            <h4>BSA 2022 Factsheet</h4>
+            <p>Plain-English factsheet on the Building Safety Act 2022 duties for Accountable Persons and Principal Accountable Persons.</p>
+            <button class="btn btn-sm btn-outline btn-block">⬇ Download PDF</button>
+          </div>
+          <div class="resource-card">
+            <div class="resource-card-icon">🚪</div>
+            <h4>Fire Door Inspection Log Template</h4>
+            <p>Editable Word template for recording quarterly communal door checks and annual flat entrance door inspections.</p>
+            <button class="btn btn-sm btn-outline btn-block">⬇ Download DOCX</button>
+          </div>
+          <div class="resource-card">
+            <div class="resource-card-icon">📋</div>
+            <h4>FRA Action Tracker</h4>
+            <p>Excel spreadsheet for tracking Fire Risk Assessment actions, responsible persons, target dates and completion status.</p>
+            <button class="btn btn-sm btn-outline btn-block">⬇ Download XLSX</button>
+          </div>
+          <div class="resource-card">
+            <div class="resource-card-icon">🔔</div>
+            <h4>Resident Fire Safety Notice</h4>
+            <p>Compliant notice template (Fire Safety England Regs 2022) for displaying fire safety information to residents in communal areas.</p>
+            <button class="btn btn-sm btn-outline btn-block">⬇ Download PDF</button>
+          </div>
+          <div class="resource-card">
+            <div class="resource-card-icon">📊</div>
+            <h4>Building Safety Case Template</h4>
+            <p>Framework for preparing a Building Safety Case Report for higher-risk buildings (18m+/7+ storeys) under BSA 2022.</p>
+            <button class="btn btn-sm btn-outline btn-block">⬇ Download DOCX</button>
+          </div>
+        </div>
+
+        <!-- Interactive Checklist -->
+        <div class="checklist-section">
+          <h3>✅ UK Fire Safety Compliance Checklist</h3>
+          <div class="checklist-progress">
+            <div class="cl-prog-bar"><div class="cl-prog-fill" id="clProgressFill" style="width:0%"></div></div>
+            <div class="cl-prog-text"><span id="clProgressText">0 / 48 completed</span></div>
+          </div>
+
+          <div class="checklist-group">
+            <div class="checklist-group-title">🔍 A — Fire Risk Assessment</div>
+            <div class="checklist-items">
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>A1. Current FRA completed by a competent person (PAS 79-2 compliant)</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>A2. FRA reviewed within the last 12 months (or after significant changes)</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>A3. FRA covers all common areas, structure, and external walls</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>A4. FRA covers flat entrance doors (post-Fire Safety Act 2021)</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>A5. FRA action plan with responsible persons and completion dates</label></div>
+            </div>
+          </div>
+
+          <div class="checklist-group">
+            <div class="checklist-group-title">👤 B — Responsible Person & Accountable Person</div>
+            <div class="checklist-items">
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>B1. Responsible Person formally identified and documented</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>B2. RP has appropriate competence or qualified external support</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>B3. Principal Accountable Person registered with BSR (buildings 18m+)</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>B4. Accountable Person duties understood, assigned, and documented</label></div>
+            </div>
+          </div>
+
+          <div class="checklist-group">
+            <div class="checklist-group-title">🚪 C — Fire Doors</div>
+            <div class="checklist-items">
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>C1. All communal fire doors rated FD30 minimum (FD60 for 18m+ buildings)</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>C2. Quarterly checks of communal fire doors completed and recorded</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>C3. Annual checks of all flat entrance doors completed and recorded</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>C4. All fire doors have functioning self-closers</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>C5. All fire doors have intumescent and cold smoke seals</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>C6. Door gaps ≤ 3mm at top/sides, ≤ 8mm at bottom</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>C7. Fire door certification labels/plugs visible and intact</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>C8. No fire doors wedged open or obstructed</label></div>
+            </div>
+          </div>
+
+          <div class="checklist-group">
+            <div class="checklist-group-title">🔔 D — Fire Detection & Alarm</div>
+            <div class="checklist-items">
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>D1. L2 fire detection system (minimum) installed in common areas</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>D2. Fire alarm system serviced at least twice annually by competent person</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>D3. Alarm audibility tested throughout all areas of the building</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>D4. False alarm management procedure in place</label></div>
+            </div>
+          </div>
+
+          <div class="checklist-group">
+            <div class="checklist-group-title">💡 E — Emergency Lighting</div>
+            <div class="checklist-items">
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>E1. Emergency lighting installed in all escape routes and common areas</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>E2. Monthly function tests completed and recorded</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>E3. Annual full discharge test completed and certified (BS 5266)</label></div>
+            </div>
+          </div>
+
+          <div class="checklist-group">
+            <div class="checklist-group-title">🏃 F — Means of Escape</div>
+            <div class="checklist-items">
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>F1. All escape routes identified, signed, and kept clear at all times</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>F2. Final exit doors open easily from inside without a key</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>F3. Assembly point identified, marked and communicated to residents</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>F4. Stay put / simultaneous evacuation strategy documented and reviewed</label></div>
+            </div>
+          </div>
+
+          <div class="checklist-group">
+            <div class="checklist-group-title">🧯 G — Fire Extinguishers & Fighting Equipment</div>
+            <div class="checklist-items">
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>G1. Appropriate fire extinguisher types and quantities provided</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>G2. Extinguishers serviced annually by competent contractor</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>G3. Dry/wet rising mains serviced (monthly checks for 18m+ buildings)</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>G4. Sprinkler system maintained per BS EN 12845 (if installed)</label></div>
+            </div>
+          </div>
+
+          <div class="checklist-group">
+            <div class="checklist-group-title">🧱 H — Compartmentation</div>
+            <div class="checklist-items">
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>H1. Fire compartmentation surveyed and documented</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>H2. All penetrations (pipes, cables) through fire-rated walls properly fire-stopped</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>H3. Cavity barriers in place, intact and unaffected by works</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>H4. No unauthorised structural alterations affecting compartmentation</label></div>
+            </div>
+          </div>
+
+          <div class="checklist-group">
+            <div class="checklist-group-title">🏢 I — External Walls & Cladding</div>
+            <div class="checklist-items">
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>I1. External wall system assessed (EWS1 or equivalent fire engineering assessment)</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>I2. Cladding materials identified and documented with fire performance data</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>I3. Remediation plan in place if A2/B2 EWS1 rating received</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>I4. Interim fire safety measures implemented where remediation is pending</label></div>
+            </div>
+          </div>
+
+          <div class="checklist-group">
+            <div class="checklist-group-title">👥 J — Resident Engagement & Information</div>
+            <div class="checklist-items">
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>J1. Fire safety instructions displayed in all communal areas</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>J2. Information about fire doors provided to all residents</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>J3. Resident Engagement Strategy published (18m+ buildings)</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>J4. Building Safety Case summary available to residents on request</label></div>
+            </div>
+          </div>
+
+          <div class="checklist-group">
+            <div class="checklist-group-title">📁 K — Records & Information Sharing</div>
+            <div class="checklist-items">
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>K1. All fire safety records maintained, organised and accessible</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>K2. Premises Information Box (PIB) installed and updated (18m+ buildings)</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>K3. Information-sharing arrangement in place with local FRS (18m+ buildings)</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>K4. Wayfinding signage installed (18m+ buildings)</label></div>
+              <div class="checklist-item" onclick="toggleCheck(this)"><input type="checkbox"><label>K5. Golden Thread of building information maintained (18m+ buildings)</label></div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="exportChecklist()">⬇ Export Checklist as PDF</button>
+            <button class="btn btn-outline" onclick="resetChecklist()">↩ Reset All</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- VIDEO MODAL -->
+<div id="videoModal" class="modal-overlay hidden" onclick="closeModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>🎬 Video Guide</h3>
+    <p>In the live platform, expert video content will play here. Videos are produced by BAFE-registered and IFE-member fire safety professionals.</p>
+    <div style="background:var(--navy);border-radius:8px;height:200px;display:flex;align-items:center;justify-content:center;font-size:3rem;margin-bottom:16px;">▶</div>
+    <button class="btn btn-primary btn-block" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// ROUTER
+// ══════════════════════════════════════
+let currentUser = { name:'Sarah Ahmed', role:'Resident Director', org:'Elmwood Residents Management Ltd', email:'sarah@elmwood.co.uk' };
+const pages = ['page-landing','page-register','page-link-sent','page-login','page-app'];
+
+function showPage(id) {
+  pages.forEach(p => document.getElementById(p).classList.add('hidden'));
+  document.getElementById('page-'+id).classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+
+function showSection(id, el) {
+  document.querySelectorAll('.app-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('section-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const titles = {home:'Dashboard',chatbot:'Fire Safety AI Assistant',compliance:'Compliance Checker',doors:'Fire Door Assessment',experts:'Expert Hub',partners:'Partner Directory',resources:'Resources & Checklists'};
+  document.getElementById('topbar-title').textContent = titles[id] || id;
+  window.scrollTo(0,0);
+}
+
+// ══════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════
+function doRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const role = document.getElementById('reg-role').value;
+  if (!name || !email || !role) { alert('Please fill in all required fields.'); return; }
+  currentUser = { name, email, role, org: document.getElementById('reg-org').value || 'Your Organisation' };
+  document.getElementById('sent-email-display').textContent = email;
+  showPage('link-sent');
+}
+
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  if (!email) { alert('Please enter your email address.'); return; }
+  currentUser.email = email;
+  showPage('link-sent');
+  document.getElementById('sent-email-display').textContent = email;
+}
+
+function enterApp() {
+  const first = currentUser.name ? currentUser.name.split(' ')[0] : 'there';
+  const initials = currentUser.name ? currentUser.name.split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase() : 'U';
+  document.getElementById('home-username').textContent = first;
+  document.getElementById('sidebar-username').textContent = currentUser.name || 'User';
+  document.getElementById('sidebar-role').textContent = currentUser.role || 'Property Professional';
+  document.getElementById('user-avatar-initials').textContent = initials;
+  showPage('app');
+  showSection('home', document.querySelector('.nav-item'));
+  setTimeout(() => { initHomeChart(); }, 200);
+}
+
+// ══════════════════════════════════════
+// HOME CHART
+// ══════════════════════════════════════
+let homeChartInited = false;
+function initHomeChart() {
+  if(homeChartInited) return; homeChartInited = true;
+  const ctx = document.getElementById('homeRadarChart').getContext('2d');
+  new Chart(ctx, {
+    type:'radar',
+    data:{
+      labels:['FRA','Fire Doors','Detection','Escape','Compartmentation','Ext. Walls','Resident Info'],
+      datasets:[{
+        label:'Compliance %',
+        data:[90,65,85,60,35,70,40],
+        backgroundColor:'rgba(220,38,38,.15)',
+        borderColor:'rgba(220,38,38,.8)',
+        pointBackgroundColor:'#dc2626',
+        pointRadius:4
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{r:{beginAtZero:true,max:100,ticks:{display:false},grid:{color:'rgba(0,0,0,.08)'},pointLabels:{font:{size:10},color:'#475569'}}}}
+  });
+}
+
+// ══════════════════════════════════════
+// CHATBOT
+// ══════════════════════════════════════
+const botResponses = {
+  'responsible person': `<strong>The Responsible Person</strong> under the Regulatory Reform (Fire Safety) Order 2005 (RRO 2005) is:<br><br>
+  <strong>1.</strong> The employer, if the premises are a workplace<br>
+  <strong>2.</strong> The person in control of the premises (e.g. managing agent, facilities manager)<br>
+  <strong>3.</strong> The owner, where neither of the above applies<br><br>
+  In residential blocks, this is typically the <strong>freeholder, managing agent, or RTM company</strong>. Since the <strong>Fire Safety Act 2021</strong>, the RP's duties explicitly include the building's structure, external walls, and all flat entrance doors.<br><br>
+  For <strong>higher-risk buildings</strong> (18m+/7+ storeys), the Building Safety Act 2022 also creates the role of <strong>Principal Accountable Person (PAP)</strong> and <strong>Accountable Person</strong> with additional duties.`,
+
+  'fire door': `<strong>Fire Door Requirements</strong> in residential blocks:<br><br>
+  • Rated minimum <strong>FD30</strong> (30-minute) for flat entrance doors; <strong>FD60</strong> in buildings over 18m<br>
+  • Must have functioning <strong>self-closing device</strong><br>
+  • Must have <strong>intumescent seals</strong> and <strong>cold smoke seals</strong><br>
+  • Door gaps must be <strong>≤3mm</strong> at top and sides, <strong>≤8mm</strong> at bottom<br>
+  • Minimum <strong>3 CE-marked hinges</strong><br>
+  • Must bear a visible <strong>certification label or plug</strong><br><br>
+  Under the <strong>Fire Safety (England) Regulations 2022</strong>:<br>
+  • <strong>Quarterly</strong> checks of communal fire doors (3+ storey buildings)<br>
+  • <strong>Annual</strong> checks of flat entrance doors (3+ storey buildings)<br>
+  • <strong>Annual</strong> checks of ALL fire doors (18m+ buildings)`,
+
+  'building safety act': `<strong>Building Safety Act 2022</strong> — Key provisions:<br><br>
+  <strong>Higher-Risk Buildings</strong> (18m+/7+ storeys with 2+ dwellings):<br>
+  • Must register with the <strong>Building Safety Regulator (BSR)</strong> under HSE<br>
+  • Principal Accountable Person must prepare a <strong>Building Safety Case</strong><br>
+  • A <strong>Resident Engagement Strategy</strong> must be published<br>
+  • Safety Case must be reviewed after significant changes<br><br>
+  <strong>Leaseholder Protections:</strong><br>
+  • Qualifying leaseholders protected from most cladding remediation costs<br>
+  • Developers and building owners bear primary responsibility<br><br>
+  <strong>Competence:</strong> New requirements for those designing, building and managing higher-risk buildings.<br><br>
+  The BSR became operational in April 2024. Registration for existing higher-risk buildings was required by October 2023.`,
+
+  'fire risk assessment': `<strong>Fire Risk Assessments (FRAs)</strong> — what you need to know:<br><br>
+  <strong>Legal basis:</strong> Required under Article 9 of the RRO 2005 for all non-domestic premises including common areas of residential blocks.<br><br>
+  <strong>How often?</strong> No fixed interval in law, but must be reviewed when:<br>
+  • There's reason to believe it's no longer valid<br>
+  • There have been significant changes to the building, use, or occupancy<br>
+  • After any fire or near-miss incident<br>
+  In practice, <strong>annual review</strong> is standard and expected by insurers and the courts.<br><br>
+  <strong>Quality standard:</strong> FRAs should comply with <strong>PAS 79-2</strong> (residential buildings). Use a BAFE SP205-registered assessor.<br><br>
+  <strong>Higher-risk buildings:</strong> The Building Safety Act 2022 requires a Building Safety Case which builds on and extends the FRA.`,
+
+  'fra': `<strong>Fire Risk Assessments (FRAs)</strong> — what you need to know:<br><br>
+  <strong>Legal basis:</strong> Required under Article 9 of the RRO 2005 for all non-domestic premises including common areas of residential blocks.<br><br>
+  <strong>PAS 79-2</strong> is the standard for residential FRAs — it specifies what must be covered and what a compliant FRA document must contain.<br><br>
+  Use a <strong>BAFE SP205-registered assessor</strong> to ensure competence. After the FRA, you should receive a written report with risk ratings, findings, and a prioritised action plan.`,
+
+  'ews1': `<strong>EWS1 (External Wall System) Form</strong> explained:<br><br>
+  An EWS1 is a fire safety assessment of a residential building's external wall construction and cladding system, introduced post-Grenfell to help lenders assess fire risk for mortgage purposes.<br><br>
+  <strong>Ratings:</strong><br>
+  • <strong>A1/B1</strong> — No remediation needed; mortgages can typically proceed<br>
+  • <strong>A2/B2</strong> — Remediation required<br><br>
+  <strong>Who needs one?</strong> Per updated RICS guidance, not all buildings need an EWS1. It's required when there are concerns about the external wall construction — principally buildings with combustible cladding, balconies, or specific materials.<br><br>
+  Must be completed by a <strong>qualified fire engineer or other suitable EWS1-accredited professional</strong>. RICS published updated guidance in 2021.`,
+
+  'england regulations': `<strong>Fire Safety (England) Regulations 2022</strong> — in force from 23 January 2023:<br><br>
+  <strong>All multi-occupied residential buildings:</strong><br>
+  • Display fire safety instructions in communal areas<br>
+  • Provide residents with information about the importance of fire doors<br><br>
+  <strong>Buildings with 3+ storeys:</strong><br>
+  • <strong>Quarterly</strong> checks of all communal fire doors<br>
+  • <strong>Annual</strong> checks of flat entrance fire doors<br>
+  • Install and maintain fire safety signage<br><br>
+  <strong>High-rise buildings (18m+/7+ storeys):</strong><br>
+  • <strong>Monthly</strong> checks of lifts, evacuation alert systems, rising mains, smoke control and generators<br>
+  • <strong>Quarterly</strong> checks of critical firefighting facilities<br>
+  • <strong>Annual</strong> checks of ALL fire doors (including flat entrance doors)<br>
+  • Install and maintain a Premises Information Box (PIB)<br>
+  • Share building information with the local Fire & Rescue Service<br>
+  • Install wayfinding signage`,
+
+  'high rise': `<strong>Higher-Risk Buildings (HRBs)</strong> under the Building Safety Act 2022:<br><br>
+  A building qualifies as an HRB if it is located in England AND:<br>
+  • Is at least <strong>18 metres</strong> in height, OR has at least <strong>7 storeys</strong><br>
+  • Contains at least <strong>2 residential units</strong><br><br>
+  <strong>Enhanced regime includes:</strong><br>
+  • Mandatory registration with the Building Safety Regulator<br>
+  • Building Safety Case Report<br>
+  • Resident Engagement Strategy<br>
+  • Principal Accountable Person (PAP) appointed<br>
+  • Monthly equipment checks (lifts, alarms, rising mains, smoke control)<br>
+  • Premises Information Box installation<br>
+  • Golden Thread of building information<br>
+  • Annual fire door checks`,
+
+  'pas 79': `<strong>PAS 79</strong> is the BSI Publicly Available Specification for fire risk assessments.<br><br>
+  <strong>PAS 79-1</strong> — general premises<br>
+  <strong>PAS 79-2</strong> — housing (including blocks of flats)<br><br>
+  It sets out:<br>
+  • Competence requirements for fire risk assessors<br>
+  • What an FRA document must contain<br>
+  • Recommended methodology<br>
+  • Qualifications and CPD requirements<br><br>
+  PAS 79-2 is incorporated into the <strong>BAFE SP205</strong> accreditation scheme. Commissioning a PAS 79-2 compliant FRA from a BAFE SP205 assessor is the strongest way for a Responsible Person to demonstrate they have met their legal duty to have a suitable and sufficient FRA.`,
+
+  'monthly': `<strong>Monthly checks required for high-rise buildings (18m+/7+ storeys)</strong> under the Fire Safety (England) Regulations 2022:<br><br>
+  • Lifts intended for use by firefighters<br>
+  • Evacuation alert systems<br>
+  • Dry or wet rising mains<br>
+  • Smoke control systems<br>
+  • Generators<br><br>
+  All checks must be <strong>recorded</strong> and the records must be available to the local Fire and Rescue Service on request.<br><br>
+  Additionally, fire door checks in communal areas are required <strong>quarterly</strong> for 3+ storey buildings, and <strong>annually</strong> for all fire doors in 18m+ buildings.`,
+
+  'compartmentation': `<strong>Compartmentation</strong> in residential buildings:<br><br>
+  Fire compartmentation is the principle of dividing a building into separate fire-resistant sections to contain fire and smoke spread. In residential blocks, each flat should be a separate fire compartment.<br><br>
+  <strong>Responsible Person duties include:</strong><br>
+  • Commissioning a compartmentation survey to assess the integrity of fire barriers<br>
+  • Ensuring all penetrations through fire-rated walls/floors are fire-stopped<br>
+  • Checking cavity barriers are in place and effective<br>
+  • Ensuring ceiling voids and service ducts don't compromise compartmentation<br><br>
+  Compartmentation failures are among the most common issues found in FRAs. Any renovation work, cable or pipe installation must maintain fire stopping.`
+};
+
+function getBotResponse(msg) {
+  const m = msg.toLowerCase();
+  if (m.includes('responsible person') || m.includes('rp duty') || m.includes('accountable person')) return botResponses['responsible person'];
+  if (m.includes('fire door') || m.includes('fd30') || m.includes('fd60') || m.includes('self-clos') || m.includes('door check') || m.includes('intumescent')) return botResponses['fire door'];
+  if (m.includes('building safety act') || m.includes('bsa') || m.includes('building safety regulator') || m.includes('bsr') || m.includes('accountable person') || m.includes('higher risk') || m.includes('higher-risk')) return botResponses['building safety act'];
+  if (m.includes('fire risk assessment') || m.includes('fra') || m.includes('risk assessment')) return botResponses['fra'];
+  if (m.includes('ews1') || m.includes('external wall') || m.includes('cladding survey')) return botResponses['ews1'];
+  if (m.includes('england regulations') || m.includes('england regs') || m.includes('2022 reg')) return botResponses['england regulations'];
+  if (m.includes('high rise') || m.includes('high-rise') || m.includes('18m') || m.includes('7 storey') || m.includes('higher risk')) return botResponses['high rise'];
+  if (m.includes('pas 79') || m.includes('pas79') || m.includes('bafe')) return botResponses['pas 79'];
+  if (m.includes('monthly') || m.includes('monthly check') || m.includes('rising main') || m.includes('smoke control')) return botResponses['monthly'];
+  if (m.includes('compartment') || m.includes('fire stop') || m.includes('fire barrier')) return botResponses['compartmentation'];
+  if (m.includes('how often') || m.includes('how frequently') || m.includes('when must') || m.includes('review')) return botResponses['fire risk assessment'];
+  if (m.includes('quarterly') || m.includes('annual') || m.includes('check') || m.includes('inspect')) return botResponses['england regulations'];
+  return `That's a great question about UK fire safety. Based on the current regulatory framework under the <strong>RRO 2005</strong>, <strong>Building Safety Act 2022</strong>, and <strong>Fire Safety (England) Regulations 2022</strong>, I'd recommend exploring our Expert Hub for detailed guidance, or try one of the suggested questions on the right for a specific topic.<br><br>You can also try asking about: <em>fire doors, Fire Risk Assessments, the Building Safety Act, EWS1 forms, compartmentation, or the Responsible Person</em>.`;
+}
+
+function addMessage(text, isUser) {
+  const msgs = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + (isUser ? 'msg-user' : 'msg-bot');
+  const now = new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  div.innerHTML = `<div class="msg-bubble">${text}</div><div class="msg-time">${now}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'msg msg-bot'; div.id = 'typing-msg';
+  div.innerHTML = '<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+  msgs.appendChild(div); msgs.scrollTop = msgs.scrollHeight;
+}
+
+function sendChat() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  addMessage(text, true);
+  input.value = '';
+  showTyping();
+  setTimeout(() => {
+    document.getElementById('typing-msg')?.remove();
+    addMessage(getBotResponse(text), false);
+  }, 1200 + Math.random()*600);
+}
+
+function askFAQ(q) { document.getElementById('chatInput').value = q; sendChat(); }
+
+// ══════════════════════════════════════
+// COMPLIANCE CHECKER
+// ══════════════════════════════════════
+const complianceSections = [
+  { name:'Fire Risk Assessment', score:90, color:'green', issues:['FRA present and recent','PAS 79-2 referenced'] },
+  { name:'Fire Doors', score:65, color:'amber', issues:['2 doors missing cold smoke seals','1 self-closer defective on L3'] },
+  { name:'Fire Detection & Alarm', score:85, color:'green', issues:['L2 system in place','Minor: service certificate from 13 months ago'] },
+  { name:'Means of Escape', score:60, color:'amber', issues:['Evacuation strategy needs review','Assembly point not documented'] },
+  { name:'Compartmentation', score:35, color:'red', issues:['No compartmentation survey on record','3 unsealed cable penetrations noted','Evidence of previous works — not fire stopped'] },
+  { name:'Emergency Lighting', score:80, color:'green', issues:['Monthly tests recorded','Annual certificate on file'] },
+  { name:'External Walls', score:70, color:'amber', issues:['EWS1 commissioned but not yet received','Interim fire safety measures not documented'] },
+  { name:'Responsible Person', score:95, color:'green', issues:['RP clearly identified and documented'] },
+  { name:'Resident Engagement', score:40, color:'red', issues:['No Resident Engagement Strategy published','Fire door information not distributed to residents','No fire safety instructions in communal areas'] },
+];
+
+const actionItems = [
+  { priority:'high', title:'Commission Compartmentation Survey', desc:'No compartmentation survey exists. Required to demonstrate compliance with RRO 2005 Article 9 and Fire Safety Act 2021. Appoint a qualified fire engineer.', leg:'RRO 2005 · Fire Safety Act 2021', timeframe:'Within 30 days' },
+  { priority:'high', title:'Publish Resident Engagement Strategy', desc:'Mandatory for buildings 18m+ under Building Safety Act 2022. Must include how residents can report safety concerns and receive safety information.', leg:'Building Safety Act 2022 s.91', timeframe:'Within 30 days' },
+  { priority:'high', title:'Distribute Fire Door Information to All Residents', desc:'Required for all multi-occupied residential buildings under the Fire Safety (England) Regulations 2022. Provide written information on the importance of fire doors.', leg:'Fire Safety (England) Regs 2022', timeframe:'Immediate' },
+  { priority:'med', title:'Repair/Replace Defective Self-Closer on Level 3', desc:'One flat entrance door self-closer is defective. Fire doors must be self-closing at all times. Instruct a fire door specialist.', leg:'RRO 2005 · BS 9999', timeframe:'Within 14 days' },
+  { priority:'med', title:'Install Cold Smoke Seals on 2 Communal Doors', desc:'Two communal corridor doors are missing cold smoke seals (brush or blade type). Cold smoke seals are required in addition to intumescent strips.', leg:'BS 9999 · BS 476', timeframe:'Within 14 days' },
+  { priority:'med', title:'Obtain and File EWS1 Assessment', desc:'EWS1 was commissioned but result not yet received. Ensure the completed assessment is obtained, filed, and a remediation plan initiated if A2/B2 rating received.', leg:'RICS EWS1 Guidance 2021', timeframe:'Within 60 days' },
+  { priority:'med', title:'Review and Document Evacuation Strategy', desc:'FRA does not clearly document the evacuation strategy (stay put vs simultaneous). This must be reviewed, documented and communicated to residents and staff.', leg:'RRO 2005 Article 15', timeframe:'Within 30 days' },
+  { priority:'low', title:'Update Fire Alarm Service Certificate', desc:'Fire alarm service certificate is 13 months old. Biannual servicing is required. Book with a BAFE SP203-1 registered contractor.', leg:'BS 5839 · RRO 2005', timeframe:'Within 30 days' },
+  { priority:'low', title:'Fire-Stop Cable Penetrations', desc:'3 unsealed cable penetrations through fire-rated walls noted. Commission a passive fire protection specialist to fire-stop these with appropriate products.', leg:'BS 9999 · RRO 2005', timeframe:'Within 60 days' },
+];
+
+function handleFRADrop(e) {
+  e.preventDefault();
+  document.getElementById('compliance-upload').classList.remove('drag-over');
+  runComplianceScan(null);
+}
+
+function runComplianceScan(input) {
+  const fname = (input && input.files && input.files[0]) ? input.files[0].name : 'Sample_FRA_Elmwood_House.pdf';
+  document.getElementById('fra-filename').textContent = fname;
+  document.getElementById('compliance-upload').style.display = 'none';
+  document.getElementById('compliance-scanning').classList.remove('hidden');
+  let prog = 0;
+  const interval = setInterval(() => {
+    prog += Math.random()*15;
+    if(prog > 100) prog = 100;
+    document.getElementById('scan-progress').style.width = prog+'%';
+    if(prog >= 100) { clearInterval(interval); setTimeout(showComplianceResults, 400); }
+  }, 300);
+}
+
+function showComplianceResults() {
+  document.getElementById('compliance-scanning').classList.add('hidden');
+  document.getElementById('compliance-results').style.display = 'block';
+
+  // Overall doughnut
+  const ctx = document.getElementById('overallScoreChart').getContext('2d');
+  new Chart(ctx, {
+    type:'doughnut',
+    data:{ datasets:[{ data:[68,32], backgroundColor:['#d97706','#f1f5f9'], borderWidth:0 }] },
+    options:{ cutout:'75%', plugins:{ legend:{ display:false } }, animation:{ animateRotate:true } }
+  });
+
+  // Bar chart
+  const bctx = document.getElementById('sectionBarChart').getContext('2d');
+  new Chart(bctx, {
+    type:'bar',
+    data:{
+      labels:['FRA','Doors','Alarm','Escape','Comp.','Em.Light','Ext.Walls','RP','Residents'],
+      datasets:[{ data:[90,65,85,60,35,80,70,95,40], backgroundColor:['#16a34a','#d97706','#16a34a','#d97706','#dc2626','#16a34a','#d97706','#16a34a','#dc2626'], borderRadius:4 }]
+    },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true, max:100, ticks:{ font:{ size:9 } } }, x:{ ticks:{ font:{ size:9 } } } } }
+  });
+
+  // Sections grid
+  const grid = document.getElementById('sectionsGrid');
+  grid.innerHTML = '';
+  complianceSections.forEach(s => {
+    const col = s.color;
+    const tlClass = col==='green'?'tl-green':col==='amber'?'tl-amber':'tl-red';
+    const pbClass = col==='green'?'pb-green':col==='amber'?'pb-amber':'pb-red';
+    grid.innerHTML += `<div class="compliance-section-card">
+      <div class="csc-header"><div class="csc-name">${s.name}</div><div class="traffic-light ${tlClass}"></div></div>
+      <div class="csc-score ${col}">${s.score}%</div>
+      <div class="progress-bar-wrap"><div class="progress-bar ${pbClass}" style="width:${s.score}%"></div></div>
+      <div class="csc-issues">${s.issues.map(i=>`• ${i}`).join('<br>')}</div>
+    </div>`;
+  });
+
+  // Actions
+  const list = document.getElementById('actionList');
+  list.innerHTML = '';
+  actionItems.forEach(a => {
+    const pc = a.priority==='high'?'priority-high':a.priority==='med'?'priority-med':'priority-low';
+    list.innerHTML += `<div class="action-item">
+      <div class="action-priority ${pc}">${a.priority.toUpperCase()}</div>
+      <div>
+        <div class="action-title">${a.title}</div>
+        <div class="action-desc">${a.desc}</div>
+        <div class="action-meta"><span>📜 ${a.leg}</span><span>📅 ${a.timeframe}</span></div>
+      </div>
+    </div>`;
+  });
+}
+
+function resetCompliance() {
+  document.getElementById('compliance-upload').style.display = '';
+  document.getElementById('compliance-results').style.display = 'none';
+  document.getElementById('scan-progress').style.width = '0%';
+}
+
+// ══════════════════════════════════════
+// DOOR ASSESSMENT
+// ══════════════════════════════════════
+const doorChecks = [
+  { icon:'📏', label:'Door Gaps (top/sides ≤3mm)', status:'advisory', text:'Advisory' },
+  { icon:'🔒', label:'Intumescent Seal (intact)', status:'pass', text:'Pass' },
+  { icon:'💨', label:'Cold Smoke Seal', status:'fail', text:'Fail — Missing' },
+  { icon:'🔧', label:'Self-Closing Device', status:'pass', text:'Pass' },
+  { icon:'⚙️', label:'Hinges (min. 3 required)', status:'pass', text:'Pass — 3 fitted' },
+  { icon:'🏷️', label:'FD30 Certification Label', status:'advisory', text:'Advisory — Partially obscured' },
+];
+
+function runDoorScan(input) {
+  document.getElementById('door-upload-zone').style.display = 'none';
+  setTimeout(() => showDoorResults(), 1600);
+}
+
+function showDoorResults() {
+  document.getElementById('door-results').style.display = 'block';
+  const container = document.getElementById('doorChecks');
+  container.innerHTML = '';
+  doorChecks.forEach(c => {
+    const sc = c.status==='pass'?'status-pass':c.status==='fail'?'status-fail':'status-advisory';
+    container.innerHTML += `<div class="door-check">
+      <span class="check-icon">${c.icon}</span>
+      <span class="check-label">${c.label}</span>
+      <span class="check-status ${sc}">${c.text}</span>
+    </div>`;
+  });
+}
+
+function resetDoors() {
+  document.getElementById('door-upload-zone').style.display = '';
+  document.getElementById('door-results').style.display = 'none';
+}
+
+// ══════════════════════════════════════
+// CHECKLIST
+// ══════════════════════════════════════
+let totalChecked = 0;
+const totalItems = 48;
+
+function toggleCheck(item) {
+  const cb = item.querySelector('input[type=checkbox]');
+  cb.checked = !cb.checked;
+  if(cb.checked) { item.classList.add('checked'); totalChecked++; }
+  else { item.classList.remove('checked'); totalChecked--; }
+  updateProgress();
+}
+
+function updateProgress() {
+  const pct = Math.round((totalChecked / totalItems) * 100);
+  document.getElementById('clProgressFill').style.width = pct + '%';
+  document.getElementById('clProgressText').textContent = `${totalChecked} / ${totalItems} completed (${pct}%)`;
+}
+
+function resetChecklist() {
+  document.querySelectorAll('.checklist-item').forEach(item => {
+    item.classList.remove('checked');
+    item.querySelector('input').checked = false;
+  });
+  totalChecked = 0; updateProgress();
+}
+
+function exportChecklist() {
+  alert('In the live platform, this would generate a dated PDF compliance checklist for your records. Perfect for managing agent accountability.');
+}
+
+// ══════════════════════════════════════
+// MISC
+// ══════════════════════════════════════
+function closeModal() { document.getElementById('videoModal').classList.add('hidden'); }
+document.querySelectorAll('.video-card').forEach(c => c.addEventListener('click', () => document.getElementById('videoModal').classList.remove('hidden')));
+</script>
+</body>
+</html>
